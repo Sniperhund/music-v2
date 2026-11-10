@@ -3,6 +3,7 @@ import { Album } from "../../models/album"
 import { Track } from "../../models/track"
 import { defineAuthenticatedEventHandler, requireAuthenticatedUser } from "../../utils/auth"
 import { parseMongoId, validationResponse } from "../../utils/api-validation"
+import { invalidateSearchIndexes } from "../../utils/search-index"
 
 const statuses = ["undecided", "approved", "approved-with-changes", "denied", "instrumental"] as const
 
@@ -40,6 +41,7 @@ export default defineAuthenticatedEventHandler(async (event) => {
 		}
 		album.set("verification", status)
 		await album.save()
+		invalidateSearchIndexes()
 		return { target: "album", status }
 	}
 	const track = await Track.findById(parsedId.value)
@@ -60,6 +62,7 @@ export default defineAuthenticatedEventHandler(async (event) => {
 		}
 		album.set("verification", status)
 		await Promise.all([track.save(), album.save()])
+		invalidateSearchIndexes()
 		return { target: "all", status }
 	}
 	if (
@@ -75,5 +78,6 @@ export default defineAuthenticatedEventHandler(async (event) => {
 		track.set("verification.lyricsNote", status === "approved-with-changes" ? body.lyricsNote?.trim() || undefined : undefined)
 	}
 	await track.save()
+	invalidateSearchIndexes()
 	return { target: body.target, status }
 })

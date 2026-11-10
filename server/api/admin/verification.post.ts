@@ -3,6 +3,7 @@ import { Album } from "../../models/album"
 import { Track } from "../../models/track"
 import { defineAuthenticatedEventHandler, requireAuthenticatedUser } from "../../utils/auth"
 import { parseMongoId, validationResponse } from "../../utils/api-validation"
+import { invalidateSearchIndexes } from "../../utils/search-index"
 
 const verificationStatuses = ["approved", "denied"] as const
 const lyricsStatuses = [...verificationStatuses, "approved-with-changes", "instrumental"] as const
@@ -71,5 +72,6 @@ export default defineAuthenticatedEventHandler(async (event) => {
 		saves.push(album.save())
 	}
 	await Promise.all(saves)
+	invalidateSearchIndexes()
 	return { trackId: track._id, albumId: album?._id, saved: true }
 })

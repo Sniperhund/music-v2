@@ -16,6 +16,11 @@ let cachedIndexes: SearchIndexes | null = null
 let cachedAt = 0
 let indexLoad: Promise<SearchIndexes> | null = null
 
+export function invalidateSearchIndexes() {
+	cachedIndexes = null
+	cachedAt = 0
+}
+
 export async function getSearchIndexes() {
 	if (cachedIndexes && Date.now() - cachedAt < cacheDurationMs) {
 		return cachedIndexes
