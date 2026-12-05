@@ -54,6 +54,15 @@
 				>
 					Songs
 				</Button>
+				<Button
+					full
+					variant="ghost"
+					to="/admin/users"
+					type="link"
+					icon-name="lucide:users"
+				>
+					Users
+				</Button>
 			</div>
 
 			<div class="category">

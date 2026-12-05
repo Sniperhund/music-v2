@@ -8,7 +8,7 @@ interface BaseField<T> {
 }
 
 interface TextField<T> extends BaseField<T> {
-	type?: "text"
+	type?: "text" | "password" | "email"
 }
 
 interface TextAreaField<T> extends BaseField<T> {
