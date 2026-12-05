@@ -41,13 +41,16 @@ const {
 	duration,
 	volume,
 } = usePlayer()
+const { showRemaining, toggle: toggleTimeDisplay, format: formatTime } =
+	usePlayerTimeDisplay()
 
-const secondsPlayedFormatted = computed(() =>
-	new Date(secondsPlayed.value * 1000).toISOString().slice(14, 19),
-)
-
+const secondsPlayedFormatted = computed(() => formatTime(secondsPlayed.value))
 const durationFormatted = computed(() =>
-	new Date(duration.value * 1000).toISOString().slice(14, 19),
+	formatTime(
+		showRemaining.value
+			? -(duration.value - secondsPlayed.value)
+			: duration.value,
+	),
 )
 
 const { open: openFullscreen } = useFullscreen()
@@ -90,14 +93,14 @@ const queueOpen = ref(false)
 					/>
 				</div>
 				<div class="slider">
-					<p>{{ secondsPlayedFormatted }}</p>
+					<p @click="toggleTimeDisplay">{{ secondsPlayedFormatted }}</p>
 					<RangeSlider
 						:model-value="secondsPlayed"
 						@update:model-value="(v) => (secondsPlayed = v ?? 0)"
 						:max="duration"
 						dont-update-immediately
 					/>
-					<p>{{ durationFormatted }}</p>
+					<p @click="toggleTimeDisplay">{{ durationFormatted }}</p>
 				</div>
 			</div>
 			<div class="misc-btns">

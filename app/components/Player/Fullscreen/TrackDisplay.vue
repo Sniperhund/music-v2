@@ -18,15 +18,16 @@ const {
 	duration,
 	volume,
 } = usePlayer()
+const { showRemaining, toggle: toggleTimeDisplay, format: formatTime } =
+	usePlayerTimeDisplay()
 
-const secondsPlayedFormatted = computed(() =>
-	new Date(secondsPlayed.value * 1000).toISOString().slice(14, 19),
-)
-
+const secondsPlayedFormatted = computed(() => formatTime(secondsPlayed.value))
 const durationFormatted = computed(() =>
-	new Date((duration.value - secondsPlayed.value) * 1000)
-		.toISOString()
-		.slice(14, 19),
+	formatTime(
+		showRemaining.value
+			? -(duration.value - secondsPlayed.value)
+			: duration.value,
+	),
 )
 </script>
 
@@ -54,8 +55,8 @@ const durationFormatted = computed(() =>
 				monochrome
 			/>
 			<div class="time">
-				<p>{{ secondsPlayedFormatted }}</p>
-				<p>{{ durationFormatted }}</p>
+				<p @click="toggleTimeDisplay">{{ secondsPlayedFormatted }}</p>
+				<p @click="toggleTimeDisplay">{{ durationFormatted }}</p>
 			</div>
 		</div>
 
