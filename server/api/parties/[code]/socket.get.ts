@@ -9,6 +9,7 @@ import { getSessionTtl } from "#server/utils/auth"
 type PartySnapshot = {
 	currentTrack: unknown
 	queue: unknown[]
+	signature: string
 	position: number
 	playing: boolean
 	repeat: boolean
@@ -18,6 +19,7 @@ type PartySnapshot = {
 
 const snapshots = new Map<string, PartySnapshot>()
 const roomPeers = new Map<string, Set<Peer>>()
+const pendingSnapshots = new Map<string, { signature: string; latest: Record<string, any> }>()
 
 const getRoomCode = (url: string) =>
 	new URL(url).pathname.match(/\/api\/parties\/([A-F0-9]{6})\/socket$/i)?.[1]?.toUpperCase()
@@ -63,19 +65,52 @@ export default defineWebSocketHandler({
 			const payload = message.json<{ type?: string; sourceId?: string; currentTrackId?: unknown; queueTrackIds?: unknown; position?: unknown; playing?: unknown; repeat?: unknown; repeatOnce?: unknown }>()
 			if (payload.type !== "state" || (payload.currentTrackId !== null && !mongoose.isValidObjectId(payload.currentTrackId)) || !Array.isArray(payload.queueTrackIds) || payload.queueTrackIds.length > 500 || payload.queueTrackIds.some((id) => !mongoose.isValidObjectId(id)) || !Number.isFinite(payload.position) || Number(payload.position) < 0 || typeof payload.playing !== "boolean" || typeof payload.repeat !== "boolean" || typeof payload.repeatOnce !== "boolean") return
 			const ids = [...new Set([...(payload.currentTrackId ? [String(payload.currentTrackId)] : []), ...payload.queueTrackIds.map(String)])]
+			const signature = `${payload.currentTrackId ?? ""}:${payload.queueTrackIds.map(String).join(",")}`
+			const updatedAt = new Date().toISOString()
+			const current = snapshots.get(code)
+			if (current?.signature === signature) {
+				current.position = Number(payload.position)
+				current.playing = payload.playing
+				current.repeat = payload.repeat
+				current.repeatOnce = payload.repeatOnce
+				current.updatedAt = updatedAt
+				peer.publish(code, JSON.stringify({
+					type: "progress",
+					sourceId: typeof payload.sourceId === "string" ? payload.sourceId.slice(0, 64) : "",
+					progress: {
+						position: current.position,
+						playing: current.playing,
+						repeat: current.repeat,
+						repeatOnce: current.repeatOnce,
+						updatedAt,
+					},
+				}))
+				return
+			}
+			const existingPending = pendingSnapshots.get(code)
+			if (existingPending?.signature === signature) {
+				existingPending.latest = payload as Record<string, any>
+				return
+			}
+			const pending = { signature, latest: payload as Record<string, any> }
+			pendingSnapshots.set(code, pending)
 			const tracks = await Track.find({ _id: { $in: ids } })
 				.populate({ path: "album", select: "-artists", populate: { path: "genre" } })
 				.populate("artists")
 				.exec()
+			if (pendingSnapshots.get(code) !== pending) return
+			pendingSnapshots.delete(code)
 			if (tracks.length !== ids.length) return
 			const byId = new Map(tracks.map((track: any) => [String(track._id), track]))
+			const latest = pending.latest
 			const snapshot: PartySnapshot = {
-				currentTrack: payload.currentTrackId ? byId.get(String(payload.currentTrackId)) ?? null : null,
-				queue: payload.queueTrackIds.map((id) => byId.get(String(id))).filter(Boolean),
-				position: Number(payload.position),
-				playing: payload.playing,
-				repeat: payload.repeat,
-				repeatOnce: payload.repeatOnce,
+				currentTrack: latest.currentTrackId ? byId.get(String(latest.currentTrackId)) ?? null : null,
+				queue: latest.queueTrackIds.map((id: unknown) => byId.get(String(id))).filter(Boolean),
+				signature,
+				position: Number(latest.position),
+				playing: latest.playing,
+				repeat: latest.repeat,
+				repeatOnce: latest.repeatOnce,
 				updatedAt: new Date().toISOString(),
 			}
 			snapshots.set(code, snapshot)
@@ -92,6 +127,7 @@ export default defineWebSocketHandler({
 		else {
 			roomPeers.delete(code)
 			snapshots.delete(code)
+			pendingSnapshots.delete(code)
 		}
 	},
 })

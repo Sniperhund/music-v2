@@ -836,6 +836,27 @@ export default defineNuxtPlugin((nuxtApp) => {
 		updateMediaSession()
 	}
 
+	const syncPartyProgress = (progress: {
+		position: number
+		playing: boolean
+		repeat: boolean
+		repeatOnce: boolean
+		updatedAt: string
+	}) => {
+		repeat.value = progress.repeat
+		repeatOnce.value = progress.repeatOnce
+		const syncedSound = sound.value
+		if (!syncedSound || syncedSound.state() !== "loaded") return
+		const elapsed = progress.playing ? Math.max(0, (Date.now() - new Date(progress.updatedAt).getTime()) / 1000) : 0
+		const targetPosition = Math.min(progress.position + elapsed, syncedSound.duration())
+		if (Math.abs((syncedSound.seek() as number) - targetPosition) > 0.8) syncedSound.seek(targetPosition)
+		refreshPosition()
+		if (progress.playing && !syncedSound.playing()) syncedSound.play()
+		else if (!progress.playing && syncedSound.playing()) syncedSound.pause()
+		isPlaying.value = progress.playing
+		updateMediaSession()
+	}
+
 	const restorePlaybackHandoff = async () => {
 		if (!HANDOFF_ENABLED || handoffRestoreAttempted || !useAuth().authenticated.value || currentSong.value) return
 		handoffRestoreAttempted = true
@@ -1128,6 +1149,7 @@ export default defineNuxtPlugin((nuxtApp) => {
 				cycleRepeat,
 				play,
 				syncPartySnapshot,
+				syncPartyProgress,
 				pause,
 				next,
 				prev,

@@ -1,8 +1,8 @@
 <script setup lang="ts">
 const { authenticated } = useAuth()
 const props = withDefaults(defineProps<{ floating?: boolean }>(), { floating: false })
-const { currentSong, queue, isPlaying, repeat, repeatOnce, secondsPlayed, syncPartySnapshot } = usePlayer()
-const partyCode = ref("")
+const { currentSong, queue, isPlaying, repeat, repeatOnce, secondsPlayed, syncPartySnapshot, syncPartyProgress } = usePlayer()
+const partyCode = useState("player:party-code", () => "")
 const joinCode = ref("")
 const isHost = ref(false)
 const connected = ref(false)
@@ -48,12 +48,16 @@ const connect = (code: string) => {
 				memberCount.value = message.members
 				if (isHost.value) {
 					sendState()
-					stateTimer = window.setInterval(sendState, 1000)
+					stateTimer = window.setInterval(sendState, 250)
 				}
 			} else if (message.type === "members") {
 				memberCount.value = message.members
 			} else if (message.type === "state" && message.sourceId !== sourceId) {
-				void syncPartySnapshot(message.state)
+				void syncPartySnapshot(message.state).catch(() => {
+					errorMessage.value = "Could not sync the current track."
+				})
+			} else if (message.type === "progress" && message.sourceId !== sourceId) {
+				void syncPartyProgress(message.progress)
 			}
 		} catch {
 			errorMessage.value = "Could not read party update."
@@ -101,6 +105,10 @@ const copyCode = async () => {
 onBeforeUnmount(() => {
 	if (stateTimer !== null) window.clearInterval(stateTimer)
 	connection.value?.close()
+})
+
+onMounted(() => {
+	if (partyCode.value) connect(partyCode.value)
 })
 </script>
 
