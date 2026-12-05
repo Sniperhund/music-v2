@@ -129,6 +129,7 @@ const queueOpen = ref(false)
 					/>
 				</div>
 				<Icon name="lucide:list" @click="queueOpen = true" />
+				<PlayerParty />
 				<Icon name="lucide:expand" @click="openFullscreen()" />
 			</div>
 		</template>

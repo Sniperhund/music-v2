@@ -792,6 +792,50 @@ export default defineNuxtPlugin((nuxtApp) => {
 		updateMediaSession()
 	}
 
+	const syncPartySnapshot = async (snapshot: {
+		currentTrack: Track | null
+		queue: Track[]
+		position: number
+		playing: boolean
+		repeat: boolean
+		repeatOnce: boolean
+		updatedAt: string
+	}) => {
+		queue.value = snapshot.queue
+		currentQueue.value = snapshot.currentTrack ? [snapshot.currentTrack, ...snapshot.queue] : [...snapshot.queue]
+		repeat.value = snapshot.repeat
+		repeatOnce.value = snapshot.repeatOnce
+		if (currentSong.value?._id !== snapshot.currentTrack?._id) {
+			sound.value?.stop()
+			sound.value = null
+			currentSong.value = snapshot.currentTrack
+			if (!snapshot.currentTrack) {
+				isPlaying.value = false
+				duration.value = 0
+				refreshPosition()
+				return
+			}
+			const syncedSound = await createHowl(snapshot.currentTrack)
+			if (!syncedSound) return
+			if (syncedSound.state() !== "loaded") {
+				await new Promise<void>((resolve, reject) => {
+					syncedSound.once("load", () => resolve())
+					syncedSound.once("loaderror", (_id, error) => reject(error))
+				})
+			}
+		}
+		const syncedSound = sound.value
+		if (!syncedSound) return
+		const elapsed = snapshot.playing ? Math.max(0, (Date.now() - new Date(snapshot.updatedAt).getTime()) / 1000) : 0
+		const targetPosition = Math.min(snapshot.position + elapsed, syncedSound.duration())
+		if (Math.abs((syncedSound.seek() as number) - targetPosition) > 1.25) syncedSound.seek(targetPosition)
+		refreshPosition()
+		if (snapshot.playing && !syncedSound.playing()) syncedSound.play()
+		else if (!snapshot.playing && syncedSound.playing()) syncedSound.pause()
+		isPlaying.value = snapshot.playing
+		updateMediaSession()
+	}
+
 	const restorePlaybackHandoff = async () => {
 		if (!HANDOFF_ENABLED || handoffRestoreAttempted || !useAuth().authenticated.value || currentSong.value) return
 		handoffRestoreAttempted = true
@@ -1016,8 +1060,8 @@ export default defineNuxtPlugin((nuxtApp) => {
 	const shuffle = () => {
 		for (let i = queue.value.length - 1; i > 0; i--) {
 			const j = Math.floor(Math.random() * (i + 1))
-			const current = queue.value[i]
-			queue.value[i] = queue.value[j]
+			const current = queue.value[i]!
+			queue.value[i] = queue.value[j]!
 			queue.value[j] = current
 		}
 	}
@@ -1083,6 +1127,7 @@ export default defineNuxtPlugin((nuxtApp) => {
 				repeatOnce,
 				cycleRepeat,
 				play,
+				syncPartySnapshot,
 				pause,
 				next,
 				prev,
