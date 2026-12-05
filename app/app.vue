@@ -19,6 +19,7 @@ useHead(
 		<NuxtPage />
 		<Player />
 	</NuxtLayout>
+	<PlayerParty v-if="!currentSong" floating />
 	<div v-if="debugViewEnabled" class="debug-view-disclaimer">
 		Debug view: everything may not align correctly on different screens.
 		It's made for 1920x1080

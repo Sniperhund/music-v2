@@ -1,5 +1,6 @@
 <script setup lang="ts">
 const { authenticated } = useAuth()
+const props = withDefaults(defineProps<{ floating?: boolean }>(), { floating: false })
 const { currentSong, queue, isPlaying, repeat, repeatOnce, secondsPlayed, syncPartySnapshot } = usePlayer()
 const partyCode = ref("")
 const joinCode = ref("")
@@ -104,27 +105,29 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-	<details v-if="authenticated" class="party">
-		<summary aria-label="SharePlay"><Icon name="lucide:users-round" aria-hidden="true" /></summary>
-		<div class="party-content">
-			<template v-if="partyCode">
-				<p>{{ connected ? `${memberCount} connected` : "Connecting…" }}</p>
-				<p class="code">{{ partyCode }}</p>
-				<div class="actions">
-					<button type="button" @click="copyCode">Copy code</button>
-					<button type="button" @click="leaveParty">Leave party</button>
-				</div>
-			</template>
-			<template v-else>
-				<button type="button" @click="createParty">Start a party</button>
-				<form @submit.prevent="joinParty">
-					<Input v-model:value="joinCode" name="party-code" placeholder="Party code" autocomplete="off" />
-					<button type="submit" :disabled="joinCode.trim().length !== 6">Join</button>
-				</form>
-			</template>
-			<p v-if="errorMessage" class="error">{{ errorMessage }}</p>
-		</div>
-	</details>
+	<Teleport to="body" :disabled="!props.floating">
+		<details v-if="authenticated" class="party" :class="{ floating: props.floating }">
+			<summary aria-label="SharePlay"><Icon name="lucide:users-round" aria-hidden="true" /></summary>
+			<div class="party-content">
+				<template v-if="partyCode">
+					<p>{{ connected ? `${memberCount} connected` : "Connecting…" }}</p>
+					<p class="code">{{ partyCode }}</p>
+					<div class="actions">
+						<button type="button" @click="copyCode">Copy code</button>
+						<button type="button" @click="leaveParty">Leave party</button>
+					</div>
+				</template>
+				<template v-else>
+					<button type="button" @click="createParty">Start a party</button>
+					<form @submit.prevent="joinParty">
+						<Input v-model:value="joinCode" name="party-code" placeholder="Party code" autocomplete="off" />
+						<button type="submit" :disabled="joinCode.trim().length !== 6">Join</button>
+					</form>
+				</template>
+				<p v-if="errorMessage" class="error">{{ errorMessage }}</p>
+			</div>
+		</details>
+	</Teleport>
 </template>
 
 <style lang="scss" scoped>
@@ -133,6 +136,17 @@ onBeforeUnmount(() => {
 .party {
 	position: relative;
 	font-size: 0.9rem;
+}
+
+.party.floating {
+	position: fixed;
+	right: 1.5rem;
+	bottom: 1.5rem;
+	z-index: 300;
+	padding: 0.5rem;
+	border: 1px solid $color-border;
+	border-radius: $border-radius-standard;
+	background: $color-background;
 }
 
 summary {
@@ -166,8 +180,8 @@ summary {
 		color: inherit;
 		font: inherit;
 		padding: 0.35rem 0.55rem;
-	white-space: nowrap;
-	 cursor: pointer;
+		white-space: nowrap;
+		cursor: pointer;
 	}
 	form {
 		display: flex;
