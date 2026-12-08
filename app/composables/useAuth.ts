@@ -6,6 +6,8 @@ const refreshPromises = new WeakMap<object, Promise<SessionRefresh>>()
 export const useAuth = () => {
 	const nuxtApp = useNuxtApp()
 	const authenticated = useState("auth:authenticated", () => false)
+	const requestHeaders = import.meta.server ? useRequestHeaders(["cookie"]) : undefined
+	const requestEvent = import.meta.server ? useRequestEvent() : undefined
 
 	const signin = async (email: string, password: string) => {
 		try {
@@ -48,15 +50,14 @@ export const useAuth = () => {
 		if (inFlight) return inFlight
 
 		const refreshPromise = (async () => {
-			const response = await $fetch.raw<{ expireAt: string }>(
+			const response = await $fetch.raw<{ authenticated: boolean }>(
 				"/api/auth/session",
 				{
-					method: "POST",
-					headers: import.meta.server
-						? useRequestHeaders(["cookie"])
-						: undefined,
+					method: "GET",
+					headers: requestHeaders,
 				},
 			)
+			if (!response._data?.authenticated) return { ok: false }
 
 			let sessionCookie: string | undefined
 			const setCookies = import.meta.server ? response.headers.getSetCookie() : []
@@ -66,10 +67,9 @@ export const useAuth = () => {
 			}
 
 			if (import.meta.server) {
-				const event = useRequestEvent()
-				if (event) {
+				if (requestEvent) {
 					for (const cookie of setCookies) {
-						appendResponseHeader(event, "set-cookie", cookie)
+						appendResponseHeader(requestEvent, "set-cookie", cookie)
 					}
 				}
 			}
@@ -77,7 +77,7 @@ export const useAuth = () => {
 			return { ok: true, sessionCookie }
 		})()
 			.then((result) => {
-				authenticated.value = true
+				authenticated.value = result.ok
 				return result
 			})
 			.catch(() => {
