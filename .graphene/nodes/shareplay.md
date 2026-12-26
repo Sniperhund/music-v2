@@ -9,7 +9,7 @@ covers:
   - server/utils/parties.ts
   - server/models/party.ts
   - app/components/Player/Party.vue
-last_commit: e994907be652093f9dc8fddbdff2c54f7cbe638d
+last_commit: eb0fbdd
 edges:
   - to: player type: depends_on reason: uses syncPartySnapshot and syncPartyProgress
   - to: auth type: depends_on reason: socket upgrade reads the session cookie

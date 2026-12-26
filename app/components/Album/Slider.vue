@@ -1,40 +1,11 @@
 <script setup lang="ts">
 import { GET_FILE } from "@/utils/file"
+import { loadAlbumSliderData } from "@/utils/albumSliderData"
 
-const cacheKey = "album-slider-data"
-const data = ref<{ genre: Genre; albums: Album[] }[]>([])
+const data = ref<Awaited<ReturnType<typeof loadAlbumSliderData>>>([])
 
 onMounted(async () => {
-	const cached = sessionStorage.getItem(cacheKey)
-	if (cached) {
-		try {
-			data.value = JSON.parse(cached)
-			return
-		} catch {
-			sessionStorage.removeItem(cacheKey)
-		}
-	}
-
-	const genres = await cfetch<Genre[]>("/genres/random")
-	const results = await Promise.allSettled(
-		(genres ?? []).map(async (genre) => ({
-			genre,
-			albums: await cfetch<Album[]>(`/genres/albums/${genre._id}`),
-		})),
-	)
-
-	data.value = results
-		.filter(
-			(
-				result,
-			): result is PromiseFulfilledResult<{
-					genre: Genre
-					albums: Album[]
-				}> => result.status === "fulfilled",
-		)
-		.map((result) => result.value)
-
-	sessionStorage.setItem(cacheKey, JSON.stringify(data.value))
+	data.value = await loadAlbumSliderData()
 })
 </script>
 

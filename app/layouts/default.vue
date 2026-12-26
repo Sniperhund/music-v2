@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { Playlist } from "@/utils/types"
+import { preloadAlbumSliderData } from "@/utils/albumSliderData"
 
 const router = useRouter()
 
@@ -17,6 +18,12 @@ const onSearchInput = (v: string) => {
 const { data: user } = useApiFetch<any>("/user")
 const { data: playlistsData } = useApiFetch<Playlist[]>("/user/playlists")
 const playlists = computed(() => playlistsData.value ?? [])
+
+// Load /new ahead of time so it is ready before the first visit.
+onMounted(() => {
+	if ("requestIdleCallback" in window) requestIdleCallback(preloadAlbumSliderData)
+	else setTimeout(preloadAlbumSliderData, 1000)
+})
 </script>
 
 <template>
@@ -48,6 +55,8 @@ const playlists = computed(() => playlistsData.value ?? [])
 					to="/new"
 					type="link"
 					icon-name="lucide:blocks"
+					@pointerenter="preloadAlbumSliderData"
+					@focus="preloadAlbumSliderData"
 				>
 					New
 				</Button>

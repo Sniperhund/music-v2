@@ -13,12 +13,14 @@ covers:
   - app/utils/cfetch.ts
   - app/utils/requestCache.ts
   - app/utils/types.ts
+  - app/utils/albumSliderData.ts
   - app/composables/useApiFetch.ts
   - app/app.vue
-last_commit: 365c867
+last_commit: d1b8ea8
 edges:
   - to: auth type: depends_on reason: fetch helpers refresh the session on 401
 ---
 
 - Client GETs through useApiFetch are cached 30s in utils/requestCache; after mutations call clearRequestCache() (and refreshNuxtData) or stale data is shown. useApiFetch and cfetch both refresh the session once on 401; plain $fetch does not. <!-- id:f5f1 -->
 - Visual theme (user wants new UI to fit it): monochrome dark, transparent panels with 1px $color-border and $border-radius-standard, $color-button-hover on hover, $color-accent red used sparingly. app/pages/admin/index.vue tiles follow this. <!-- id:2840 -->
+- /new data loads through utils/albumSliderData (sessionStorage cache plus shared in-flight promise, not requestCache). layouts/default.vue preloads it at browser idle and on hover/focus of the New button. Cover images are not preloaded. <!-- id:0112 -->

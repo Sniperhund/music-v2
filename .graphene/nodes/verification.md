@@ -15,7 +15,7 @@ covers:
   - app/composables/useAdminVerificationPage.ts
   - app/components/Track/*Verification*
   - app/utils/albumVerification.ts
-last_commit: 365c867
+last_commit: d1b8ea8
 edges:
   - to: admin-content type: extends reason: admin review on top of catalog records
   - to: catalog-api type: depends_on reason: invalidates the search index after decisions
