@@ -5,6 +5,8 @@ useHead({ title: "Settings" })
 <template>
 	<section class="settings-page">
 		<h1>Settings</h1>
+
+		<SettingsEqualizer />
 	</section>
 </template>
 
