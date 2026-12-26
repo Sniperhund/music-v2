@@ -1,0 +1,25 @@
+---
+type: subsystem
+summary: Admin CRUD for artists, albums, tracks, genres and users, including audio transcoding and S3 upload/delete
+entry_points:
+  - server/api/admin/track.post.ts
+  - server/utils/audio-files.ts
+  - server/utils/object-storage.ts
+covers:
+  - server/api/admin/
+  - server/utils/admin-form.ts
+  - server/utils/upload-files.ts
+  - server/utils/audio-files.ts
+  - server/utils/object-storage.ts
+  - app/pages/admin*
+  - app/components/Admin/
+  - app/composables/useAdminDelete.ts
+  - app/layouts/admin.vue
+last_commit: 8247160308d89aff94ab3e91d35ce052b6632d48
+edges:
+  - to: auth type: depends_on reason: admin-only auth with bearer allowed
+  - to: server-core type: depends_on reason: writes catalog models; S3 runtime config
+---
+
+- Track upload writes S3 keys tracks/<uuid>/{original.ext,low.mp3,mid.mp3,low.m4a,mid.m4a,high.m4a}; Track.fileDir is the prefix and the client only plays high.m4a. Needs ffmpeg/ffprobe on PATH. Media lives in S3, not local disk. <!-- id:9bba -->
+- Force-deleting an artist deletes every track and album listing that artist, including collaborations. Tracks on those deleted albums that do not list the artist are left orphaned (artist.delete.ts). Without force the delete returns 409 with dependents, which useAdminDelete turns into a confirm dialog. <!-- id:1fb7 -->

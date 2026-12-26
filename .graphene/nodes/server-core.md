@@ -1,0 +1,22 @@
+---
+type: subsystem
+summary: Nitro foundation: Mongo connection, runtime config, Mongoose models, request validation and API docs
+entry_points:
+  - server/utils/backend-config.ts
+  - server/utils/api-validation.ts
+  - nuxt.config.ts
+covers:
+  - server/models/
+  - server/plugins/
+  - server/utils/database.ts
+  - server/utils/backend-config.ts
+  - server/utils/api-validation.ts
+  - server/utils/openapi.ts
+  - server/routes/
+  - nuxt.config.ts
+  - .env.example
+last_commit: 8247160308d89aff94ab3e91d35ce052b6632d48
+---
+
+- Config is read at runtime through getBackendRuntimeConfig: NUXT_* first, then legacy names (MONGODB_URI, TOKEN_EXPIRE, S3_*). Media URLs are NUXT_PUBLIC_MEDIA_BASE_URL plus the S3 key. <!-- id:ca13 -->
+- server/utils/openapi.ts is a hand-maintained operation list (served at /schema, Swagger UI at /docs), so new or changed endpoints need a manual entry there. <!-- id:3926 -->

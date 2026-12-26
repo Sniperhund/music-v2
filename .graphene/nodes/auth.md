@@ -1,0 +1,25 @@
+---
+type: subsystem
+summary: Sign-in, refresh tokens, sessions, origin checks and client-side session refresh, end to end
+entry_points:
+  - server/utils/auth.ts
+  - server/api/auth/session.get.ts
+  - app/composables/useAuth.ts
+covers:
+  - server/api/auth/
+  - server/utils/auth*
+  - server/utils/refresh-tokens.ts
+  - server/utils/sign-in-rate-limit.ts
+  - server/models/session.ts
+  - server/models/user.ts
+  - app/composables/useAuth.ts
+  - app/middleware/
+  - app/pages/auth*
+last_commit: 8247160308d89aff94ab3e91d35ce052b6632d48
+edges:
+  - to: server-core type: depends_on reason: sessions and users are Mongoose models
+---
+
+- Two credentials: a 30-day HttpOnly refreshToken cookie (max 10 per user, legacy single refreshToken field migrated lazily) and a short musicSession cookie. GET /api/auth/session silently mints a new session from the refresh cookie. New users have verified=false and cannot authenticate until verified. <!-- id:7cce -->
+- requireAuthenticatedUser only accepts bearer tokens with allowBearer, and checks Origin only for unsafe methods with cookie auth. All admin endpoints and playback-handoff pass skipOriginCheck: true, so their CSRF protection rests on the SameSite=lax cookie alone. <!-- id:d1e8 -->
+- Sign-in rate limit is an in-memory per-IP map (5 failures per 15 min): reset on restart and not shared between instances. Session TTL (NUXT_TOKEN_EXPIRE) is baked into the Mongo TTL index the first time the Session model is compiled. <!-- id:3ab1 -->

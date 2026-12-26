@@ -1,0 +1,25 @@
+---
+type: subsystem
+summary: Admin review of song, lyrics and album quality: statuses, queues and in-player review
+entry_points:
+  - server/api/admin/verification.patch.ts
+  - server/utils/verified-tracks.ts
+  - app/composables/useTrackVerification.ts
+covers:
+  - server/api/admin/verification*
+  - server/api/admin/tracks/
+  - server/utils/verified-tracks.ts
+  - server/utils/verification-track-page.ts
+  - server/utils/album-track-verification.ts
+  - app/composables/useTrackVerification.ts
+  - app/composables/useAdminVerificationPage.ts
+  - app/components/Track/*Verification*
+  - app/utils/albumVerification.ts
+last_commit: 8247160308d89aff94ab3e91d35ce052b6632d48
+edges:
+  - to: admin-content type: extends reason: admin review on top of catalog records
+  - to: catalog-api type: depends_on reason: invalidates the search index after decisions
+  - to: player type: depends_on reason: player pauses at track end for lyrics review
+---
+
+- Track has verification.song and verification.lyrics (also approved-with-changes and instrumental); Album has its own verification. Only synced lyrics can be approved. Editing lyrics resets lyrics status; editing a denied song resets it to undecided. <!-- id:0c51 -->

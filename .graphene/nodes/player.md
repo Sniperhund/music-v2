@@ -1,0 +1,20 @@
+---
+type: subsystem
+summary: Howler-based playback engine (queue, repeat, media session, beat analysis) and its player/queue UI
+entry_points:
+  - app/plugins/player.ts
+  - app/components/Player/index.vue
+covers:
+  - app/plugins/player.ts
+  - app/composables/usePlayer*
+  - app/composables/useSong.ts
+  - app/components/Player/index.vue
+  - app/components/Player/Queue.vue
+  - app/utils/file.ts
+last_commit: 8247160308d89aff94ab3e91d35ce052b6632d48
+edges:
+  - to: playback-history type: depends_on reason: posts listening events and saves/restores handoff
+---
+
+- The plugin monkeypatches Howler._obtainHtml5Audio to set crossOrigin=anonymous so captureStream beat analysis and artwork reads work with S3 media; the bucket therefore needs CORS. Beat analysis runs only in fullscreen while playing. <!-- id:e0ff -->
+- queue holds only the upcoming tracks, currentQueue the full list used to refill on repeat, prevQueue the history (newest first). playAlbumAtIndex advances with next(false) up to the index. <!-- id:4821 -->

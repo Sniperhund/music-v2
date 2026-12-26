@@ -1,0 +1,16 @@
+---
+type: subsystem
+summary: Fullscreen now-playing view: synced lyrics and beat-reactive album-art background (WebGPU with CPU fallback)
+entry_points:
+  - app/components/Player/Fullscreen.vue
+  - app/components/Player/Fullscreen/Background/Wash.vue
+covers:
+  - app/components/Player/Fullscreen.vue
+  - app/components/Player/Fullscreen/
+  - app/composables/useFullscreen.ts
+  - app/utils/beat.ts
+  - app/utils/parseLyrics.ts
+last_commit: 8247160308d89aff94ab3e91d35ce052b6632d48
+edges:
+  - to: player type: depends_on reason: reads beatEnergy, position and current song
+---
