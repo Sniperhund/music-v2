@@ -113,29 +113,31 @@ onMounted(() => {
 </script>
 
 <template>
-	<Teleport to="body" :disabled="!props.floating">
-		<details v-if="authenticated" class="party" :class="{ floating: props.floating }">
-			<summary aria-label="SharePlay"><Icon name="lucide:users-round" aria-hidden="true" /></summary>
-			<div class="party-content">
-				<template v-if="partyCode">
-					<p>{{ connected ? `${memberCount} connected` : "Connecting…" }}</p>
-					<p class="code">{{ partyCode }}</p>
-					<div class="actions">
-						<button type="button" @click="copyCode">Copy code</button>
-						<button type="button" @click="leaveParty">Leave party</button>
-					</div>
-				</template>
-				<template v-else>
-					<button type="button" @click="createParty">Start a party</button>
-					<form @submit.prevent="joinParty">
-						<Input v-model:value="joinCode" name="party-code" placeholder="Party code" autocomplete="off" />
-						<button type="submit" :disabled="joinCode.trim().length !== 6">Join</button>
-					</form>
-				</template>
-				<p v-if="errorMessage" class="error">{{ errorMessage }}</p>
-			</div>
-		</details>
-	</Teleport>
+	<ClientOnly>
+		<Teleport to="body" :disabled="!props.floating">
+			<details v-if="authenticated" class="party" :class="{ floating: props.floating }">
+				<summary aria-label="SharePlay"><Icon name="lucide:users-round" aria-hidden="true" /></summary>
+				<div class="party-content">
+					<template v-if="partyCode">
+						<p>{{ connected ? `${memberCount} connected` : "Connecting…" }}</p>
+						<p class="code">{{ partyCode }}</p>
+						<div class="actions">
+							<button type="button" @click="copyCode">Copy code</button>
+							<button type="button" @click="leaveParty">Leave party</button>
+						</div>
+					</template>
+					<template v-else>
+						<button type="button" @click="createParty">Start a party</button>
+						<form @submit.prevent="joinParty">
+							<Input v-model:value="joinCode" name="party-code" placeholder="Party code" autocomplete="off" />
+							<button type="submit" :disabled="joinCode.trim().length !== 6">Join</button>
+						</form>
+					</template>
+					<p v-if="errorMessage" class="error">{{ errorMessage }}</p>
+				</div>
+			</details>
+		</Teleport>
+	</ClientOnly>
 </template>
 
 <style lang="scss" scoped>
