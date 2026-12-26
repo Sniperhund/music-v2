@@ -20,6 +20,8 @@ const userSchema = new Schema(
 		refreshToken: { type: String, select: false },
 		refreshTokenExpiresAt: { type: Date, select: false },
 		verified: { type: Boolean, default: false, required: true, select: false },
+		// Keys and defaults live in app/utils/settings.ts.
+		settings: { type: Schema.Types.Mixed, default: () => ({}) },
 		savedTracks: [{ type: Schema.Types.ObjectId, ref: "Track" }],
 		recentlyPlayedAlbums: [{ type: Schema.Types.ObjectId, ref: "Album" }],
 	},

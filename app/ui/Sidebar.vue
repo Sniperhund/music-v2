@@ -21,6 +21,12 @@ const logout = async () => {
 
 const userMenuItems = computed<DropdownMenuItem[][]>(() => {
 	const groups: DropdownMenuItem[][] = [[{
+		label: "Settings",
+		icon: "lucide:settings",
+		onSelect: async () => {
+			await navigateTo("/settings")
+		},
+	}, {
 		label: "Log out",
 		icon: "lucide:log-out",
 		onSelect: logout,

@@ -23,3 +23,4 @@ edges:
 ---
 
 - Search uses in-memory Fuse indexes over all tracks/albums/artists with a 60s cache. Only the verification endpoints call invalidateSearchIndexes, so other admin edits show up in search after up to 60s. <!-- id:bd8b -->
+- server/api/user/settings/ sits under this node's path but belongs to the user-settings node. <!-- id:a383 -->

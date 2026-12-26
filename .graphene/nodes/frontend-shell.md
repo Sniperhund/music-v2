@@ -24,3 +24,4 @@ edges:
 - Client GETs through useApiFetch are cached 30s in utils/requestCache; after mutations call clearRequestCache() (and refreshNuxtData) or stale data is shown. useApiFetch and cfetch both refresh the session once on 401; plain $fetch does not. <!-- id:f5f1 -->
 - Visual theme (user wants new UI to fit it): monochrome dark, transparent panels with 1px $color-border and $border-radius-standard, $color-button-hover on hover, $color-accent red used sparingly. app/pages/admin/index.vue tiles follow this. <!-- id:2840 -->
 - /new data loads through utils/albumSliderData (sessionStorage cache plus shared in-flight promise, not requestCache). layouts/default.vue preloads it at browser idle and on hover/focus of the New button. Cover images are not preloaded. <!-- id:0112 -->
+- The sidebar user menu (ui/Sidebar.vue) links to /settings; that page and its data belong to the user-settings node. <!-- id:a0fc -->
