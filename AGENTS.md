@@ -57,4 +57,4 @@ Pull requests should include:
 
 ## Security & Configuration Tips
 
-The frontend and backend are served by this Nuxt application; API requests are same-origin and `VITE_PUBLIC_BACKEND` is no longer used. Private runtime settings are `NUXT_MONGODB_URI`, `NUXT_UPLOAD_DIR`, and optional `NUXT_TOKEN_EXPIRE`; see `.env.example` and `README.md`. Production requires the Node Nitro server, persistent writable upload storage, and `ffmpeg`/`ffprobe` on `PATH`. Do not commit secrets or machine-specific values.
+The frontend and backend are served by this Nuxt application; API requests are same-origin and `VITE_PUBLIC_BACKEND` is no longer used. Private runtime settings are `NUXT_MONGODB_URI`, `NUXT_S3_ENDPOINT`, `NUXT_S3_BUCKET`, `NUXT_S3_REGION`, `NUXT_S3_ACCESS_KEY_ID`, `NUXT_S3_SECRET_ACCESS_KEY`, and optional `NUXT_TOKEN_EXPIRE`. `NUXT_PUBLIC_MEDIA_BASE_URL` is the public base URL for media; see `.env.example` and `README.md`. Production requires the Node Nitro server, S3-compatible object storage for media (with CORS allowing the app's origin), and `ffmpeg`/`ffprobe` on `PATH`. Do not commit secrets or machine-specific values.
