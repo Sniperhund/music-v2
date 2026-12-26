@@ -1,5 +1,6 @@
 import { Howl, Howler } from "howler"
 import { shapeBeatPulse } from "~/utils/beat"
+import { applyEqualizer } from "~/utils/equalizer"
 
 export default defineNuxtPlugin((nuxtApp) => {
 	const mediaBaseUrl = useRuntimeConfig().public.mediaBaseUrl
@@ -44,6 +45,14 @@ export default defineNuxtPlugin((nuxtApp) => {
 	const BEAT_ANALYSIS_FRAME_INTERVAL = 1000 / 30
 
 	const sound = ref<Howl | null>(null)
+
+	const { settings: userSettings, loaded: userSettingsLoaded, refresh: refreshUserSettings } = useUserSettings()
+	const updateEqualizer = () => {
+		if (!import.meta.client) return
+		const mediaElement = (sound.value as HowlWithMediaNode | null)?._sounds?.[0]?._node
+		applyEqualizer(mediaElement, userSettings.value.equalizerEnabled, userSettings.value.equalizerGains)
+	}
+	watch(userSettings, updateEqualizer)
 	const queue = ref<Track[]>([])
 	const prevQueue = ref<Track[]>([])
 	const currentQueue = ref<Track[]>([])
@@ -753,6 +762,9 @@ export default defineNuxtPlugin((nuxtApp) => {
 			},
 			onplay: () => {
 				isPlaying.value = true
+				// The settings request made before sign-in fails, so retry here.
+				if (!userSettingsLoaded.value) void refreshUserSettings()
+				updateEqualizer()
 				startTracking()
 				if (navigator.mediaSession)
 					navigator.mediaSession.playbackState = "playing"
