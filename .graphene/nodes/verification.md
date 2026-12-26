@@ -15,7 +15,7 @@ covers:
   - app/composables/useAdminVerificationPage.ts
   - app/components/Track/*Verification*
   - app/utils/albumVerification.ts
-last_commit: 8247160308d89aff94ab3e91d35ce052b6632d48
+last_commit: 365c867
 edges:
   - to: admin-content type: extends reason: admin review on top of catalog records
   - to: catalog-api type: depends_on reason: invalidates the search index after decisions
@@ -23,3 +23,4 @@ edges:
 ---
 
 - Track has verification.song and verification.lyrics (also approved-with-changes and instrumental); Album has its own verification. Only synced lyrics can be approved. Editing lyrics resets lyrics status; editing a denied song resets it to undecided. <!-- id:0c51 -->
+- Queue filters live in buildVerificationQuery (server/utils/verified-tracks.ts), shared by the paginated queue endpoints and countVerificationTracks, which GET /api/admin/stats uses for the dashboard counts. <!-- id:e7e9 -->

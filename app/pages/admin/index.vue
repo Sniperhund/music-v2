@@ -2,7 +2,14 @@
 definePageMeta({ layout: "admin", middleware: "admin" })
 useHead({ title: "Admin" })
 
-const { data: stats, error } = useApiFetch<{ tracks: number; albums: number; artists: number }>("/admin/stats")
+type VerificationCategory = "awaiting" | "verified" | "minor-changes" | "declined"
+
+const { data: stats, error } = useApiFetch<{
+	tracks: number
+	albums: number
+	artists: number
+	verification: Record<VerificationCategory, number>
+}>("/admin/stats")
 
 const totals = computed(() => [
 	{ label: "Tracks", value: stats.value?.tracks, icon: "lucide:music", to: "/admin/songs" },
@@ -10,26 +17,36 @@ const totals = computed(() => [
 	{ label: "Artists", value: stats.value?.artists, icon: "lucide:mic-vocal", to: "/admin/artists" },
 ])
 
-const verificationLinks = [
+const verificationLinks: {
+	key: VerificationCategory
+	title: string
+	description: string
+	icon: string
+	to: string
+}[] = [
 	{
+		key: "awaiting",
 		title: "Awaiting Verification",
 		description: "Tracks waiting for approval",
 		icon: "lucide:badge-alert",
 		to: "/admin/awaiting-verification",
 	},
 	{
+		key: "verified",
 		title: "Verified Tracks",
 		description: "Browse approved tracks",
 		icon: "lucide:badge-check",
 		to: "/admin/verified",
 	},
 	{
+		key: "minor-changes",
 		title: "Lyrics: Minor Changes Required",
 		description: "Lyrics that need small fixes",
 		icon: "lucide:pencil-line",
 		to: "/admin/minor-changes",
 	},
 	{
+		key: "declined",
 		title: "Declined Verification",
 		description: "Revisit declined tracks",
 		icon: "lucide:badge-x",
@@ -46,7 +63,7 @@ const verificationLinks = [
 			v-if="error"
 			class="error"
 		>
-			Failed to load library totals.
+			Failed to load library statistics.
 		</p>
 		<div class="totals">
 			<NuxtLink
@@ -78,6 +95,9 @@ const verificationLinks = [
 				<span class="link-text">
 					<span class="link-title">{{ link.title }}</span>
 					<span class="link-description">{{ link.description }}</span>
+				</span>
+				<span class="link-count">
+					{{ stats?.verification[link.key].toLocaleString("en-US") ?? "–" }}
 				</span>
 				<Icon
 					name="lucide:chevron-right"
@@ -188,6 +208,12 @@ h2 {
 
 .link-description {
 	@include fontSize(14px);
+}
+
+.link-count {
+	@include fontSize(22px);
+	font-weight: 700;
+	font-variant-numeric: tabular-nums;
 }
 
 .chevron {

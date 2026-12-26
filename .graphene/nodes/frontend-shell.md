@@ -15,7 +15,7 @@ covers:
   - app/utils/types.ts
   - app/composables/useApiFetch.ts
   - app/app.vue
-last_commit: 8247160308d89aff94ab3e91d35ce052b6632d48
+last_commit: 365c867
 edges:
   - to: auth type: depends_on reason: fetch helpers refresh the session on 401
 ---

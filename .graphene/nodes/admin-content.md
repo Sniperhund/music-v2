@@ -15,7 +15,7 @@ covers:
   - app/components/Admin/
   - app/composables/useAdminDelete.ts
   - app/layouts/admin.vue
-last_commit: 8a6a3637facb97e9797658720d9a6043664d09a9
+last_commit: 365c867
 edges:
   - to: auth type: depends_on reason: admin-only auth with bearer allowed
   - to: server-core type: depends_on reason: writes catalog models; S3 runtime config

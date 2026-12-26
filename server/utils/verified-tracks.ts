@@ -17,18 +17,23 @@ const missingLyricsQuery = {
 	],
 }
 
-export async function findVerificationTracks(
-	state: "verified" | "awaiting" | "declined" | "minor-changes" | "missing-lyrics",
-	limit: number,
-	skip: number,
-) {
+type VerificationState = "verified" | "awaiting" | "declined" | "minor-changes" | "missing-lyrics"
+
+async function getAlbumIdsByVerification() {
 	const [approvedAlbums, deniedAlbums] = await Promise.all([
 		Album.find({ verification: "approved" }).select("_id").exec(),
 		Album.find({ verification: "denied" }).select("_id").exec(),
 	])
-	const approvedAlbumIds = approvedAlbums.map((album) => album._id)
-	const deniedAlbumIds = deniedAlbums.map((album) => album._id)
+	return {
+		approvedAlbumIds: approvedAlbums.map((album) => album._id),
+		deniedAlbumIds: deniedAlbums.map((album) => album._id),
+	}
+}
 
+function buildVerificationQuery(
+	state: VerificationState,
+	{ approvedAlbumIds, deniedAlbumIds }: Awaited<ReturnType<typeof getAlbumIdsByVerification>>,
+) {
 	let query
 	if (state === "minor-changes") {
 		query = { "verification.lyrics": "approved-with-changes" }
@@ -71,6 +76,24 @@ export async function findVerificationTracks(
 			],
 		}
 	}
+
+	return query
+}
+
+export async function countVerificationTracks<State extends VerificationState>(states: State[]) {
+	const albumIds = await getAlbumIdsByVerification()
+	const counts = await Promise.all(
+		states.map(async (state) => [state, await Track.countDocuments(buildVerificationQuery(state, albumIds)).exec()]),
+	)
+	return Object.fromEntries(counts) as Record<State, number>
+}
+
+export async function findVerificationTracks(
+	state: VerificationState,
+	limit: number,
+	skip: number,
+) {
+	const query = buildVerificationQuery(state, await getAlbumIdsByVerification())
 
 	const [tracks, total] = await Promise.all([
 		Track.find(query)
