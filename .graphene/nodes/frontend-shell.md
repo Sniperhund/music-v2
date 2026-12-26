@@ -21,3 +21,4 @@ edges:
 ---
 
 - Client GETs through useApiFetch are cached 30s in utils/requestCache; after mutations call clearRequestCache() (and refreshNuxtData) or stale data is shown. useApiFetch and cfetch both refresh the session once on 401; plain $fetch does not. <!-- id:f5f1 -->
+- Visual theme (user wants new UI to fit it): monochrome dark, transparent panels with 1px $color-border and $border-radius-standard, $color-button-hover on hover, $color-accent red used sparingly. app/pages/admin/index.vue tiles follow this. <!-- id:2840 -->
