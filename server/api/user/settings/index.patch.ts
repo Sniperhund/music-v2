@@ -1,5 +1,5 @@
 import { readBody } from "h3"
-import { DEFAULT_USER_SETTINGS } from "#shared/utils/settings"
+import { DEFAULT_USER_SETTINGS, isValidSetting } from "#shared/utils/settings"
 import { User } from "#server/models/user"
 import { validationResponse } from "#server/utils/api-validation"
 import { defineAuthenticatedEventHandler, requireAuthenticatedUser } from "#server/utils/auth"
@@ -10,11 +10,10 @@ export default defineAuthenticatedEventHandler(async (event) => {
 	if (!body || typeof body !== "object" || Array.isArray(body))
 		return validationResponse(event, "Invalid settings")
 
-	const defaults: Record<string, unknown> = DEFAULT_USER_SETTINGS
 	// Settings are written one key at a time so clients don't overwrite each other's changes.
 	const update: Record<string, unknown> = {}
 	for (const [key, value] of Object.entries(body)) {
-		if (!Object.hasOwn(defaults, key) || typeof value !== typeof defaults[key])
+		if (!isValidSetting(key, value))
 			return validationResponse(event, `Invalid setting: ${key}`)
 		update[`settings.${key}`] = value
 	}
