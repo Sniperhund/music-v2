@@ -65,7 +65,7 @@ const displayTitle = computed(() =>
 }
 
 .card-title {
-	@include fontSize(56px);
+	@include fontSize(50px);
 	font-weight: 700;
 	line-height: 0.88;
 	letter-spacing: -0.035em;
