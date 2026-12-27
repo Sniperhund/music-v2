@@ -20,6 +20,27 @@ const topArtists = computed(() => replay.value?.artists.slice(0, 3).map((entry) 
 
 const { playAlbum, playShuffledAlbum, playAlbumAtIndex } = usePlayer()
 
+// Each row is costly to mount and makes its own request, so rows are added while scrolling.
+const PAGE_SIZE = 10
+const visibleCount = ref(PAGE_SIZE)
+const visibleEntries = computed(() => replay.value?.tracks.slice(0, visibleCount.value) ?? [])
+const sentinel = useTemplateRef<HTMLElement>("sentinel")
+
+watch(sentinel, (element) => {
+	if (!element) return
+	const observer = new IntersectionObserver(
+		(entries) => {
+			if (!entries.some((entry) => entry.isIntersecting)) return
+			observer.disconnect()
+			visibleCount.value += PAGE_SIZE
+		},
+		// scrollMargin, unlike rootMargin, reaches into the layout's own scroll container.
+		{ scrollMargin: "0px 0px 600px 0px" } as IntersectionObserverInit,
+	)
+	observer.observe(element)
+	onWatcherCleanup(() => observer.disconnect())
+})
+
 useHead({ title: computed(() => replay.value ? `${replay.value.title} - Replay` : "Replay") })
 </script>
 
@@ -55,12 +76,14 @@ useHead({ title: computed(() => replay.value ? `${replay.value.title} - Replay` 
 			<p v-if="tracks.length === 0" class="message">No qualifying listens were recorded for this Replay.</p>
 			<section v-else class="tracks">
 				<TrackRow
-					v-for="(entry, index) in replay.tracks"
+					v-for="(entry, index) in visibleEntries"
 					:key="entry.track._id"
 					:track="entry.track"
 					:index="index"
 					@play-album-at-index="() => playAlbumAtIndex(tracks, index)"
 				/>
+				<!-- Keyed so a new one is observed after each batch, in case it is still in view. -->
+				<div v-if="visibleCount < tracks.length" :key="visibleCount" ref="sentinel" aria-hidden="true" />
 			</section>
 		</template>
 	</section>
