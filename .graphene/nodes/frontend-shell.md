@@ -35,3 +35,5 @@ edges:
 - Track.lyrics in app/utils/types.ts is {synced} or null; the text type is Lyrics, loaded through app/utils/lyrics.ts. <!-- id:4ba7 -->
 - Admin-only UI is gated with composables/useIsAdmin.ts (reads the cached GET /user), for example the album verification icon on pages/album/[id].vue. <!-- id:a629 -->
 - The user wants app/ui components (Button etc.) used instead of custom ones; AGENTS.md says so. <!-- id:f5a0 -->
+- The app has no mobile layout (the sidebar keeps its width), and TrackRow's fixed grid columns hide the song title when its container is about 200px or less (seen at a 600px window). <!-- id:de8b -->
+- Pages scroll inside main, so an absolutely positioned element (such as a visually hidden label) with no positioned ancestor escapes it and gives the whole window a second scrollbar. Seen with the listening chart, which now uses aria-label instead. <!-- id:7597 -->

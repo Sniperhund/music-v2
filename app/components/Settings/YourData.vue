@@ -3,20 +3,16 @@ import { cfetch } from "@/utils/cfetch"
 import { clearRequestCache } from "@/utils/requestCache"
 
 interface UserData {
-	memberSince?: string
 	playCount: number
-	listenedSeconds: number
-	activeDays: number
-	trackCount: number
 	skipCount: number
+	queueCount: number
 	searchCount: number
+	exposureCount: number
 	savedCount: number
 	likedCount: number
 	dislikedCount: number
+	recentAlbumCount: number
 	playlistCount: number
-	topTrack: { name: string; playCount: number } | null
-	topArtist: { name: string; listenedSeconds: number } | null
-	favouriteHour: number | null
 }
 
 const { data, status, error, refresh } = useApiFetch<UserData>("/user/data")
@@ -31,27 +27,21 @@ onMounted(() => {
 	void refresh()
 })
 
-const plural = (count: number, word: string) => `${count.toLocaleString("en")} ${word}${count === 1 ? "" : "s"}`
-
-const formatDuration = (seconds: number) => {
-	const minutes = Math.round(seconds / 60)
-	if (minutes < 60) return plural(minutes, "minute")
-	return `${plural(Math.floor(minutes / 60), "hour")} and ${plural(minutes % 60, "minute")}`
-}
-
-const memberSince = computed(() =>
-	data.value?.memberSince
-		? new Date(data.value.memberSince).toLocaleDateString("en", { month: "long", year: "numeric", timeZone: "UTC" })
-		: null,
-)
-
-const listenerType = computed(() => {
-	const hour = data.value?.favouriteHour
-	if (hour === null || hour === undefined) return null
-	if (hour >= 5 && hour < 11) return "an early bird"
-	if (hour >= 11 && hour < 17) return "a daytime listener"
-	if (hour >= 17 && hour < 23) return "an evening listener"
-	return "a night owl"
+const stored = computed(() => {
+	const counts = data.value
+	if (!counts) return []
+	return [
+		["Plays in your listening history", counts.playCount],
+		["Skipped songs", counts.skipCount],
+		["Songs you queued", counts.queueCount],
+		["Searches", counts.searchCount],
+		["Times recommendations were shown", counts.exposureCount],
+		["Saved songs", counts.savedCount],
+		["Liked songs", counts.likedCount],
+		["\"Not for me\" songs", counts.dislikedCount],
+		["Playlists", counts.playlistCount],
+		["Recently played albums", counts.recentAlbumCount],
+	] as const
 })
 
 const deleteData = async () => {
@@ -76,39 +66,22 @@ const deleteData = async () => {
 
 <template>
 	<section class="your-data">
-		<h2>Your data</h2>
+		<h2>What we store</h2>
 
 		<p v-if="!data && status === 'error'" class="muted" role="alert">
 			{{ error?.data?.message ?? "Your data could not be loaded." }}
 		</p>
 		<p v-else-if="!data" class="muted" role="status">Loading…</p>
-		<div v-else class="story">
-			<p v-if="memberSince">You have been here since <strong>{{ memberSince }}</strong>.</p>
-			<p v-if="data.playCount">
-				You have listened for <strong>{{ formatDuration(data.listenedSeconds) }}</strong>:
-				{{ plural(data.playCount, "play") }} of {{ plural(data.trackCount, "different song") }}
-				over {{ plural(data.activeDays, "day") }}.
-			</p>
-			<p v-else>No listening history yet. Play something and come back.</p>
-			<p v-if="data.topTrack">
-				Your most played song is <strong>{{ data.topTrack.name }}</strong>,
-				{{ plural(data.topTrack.playCount, "time") }} so far.
-			</p>
-			<p v-if="data.topArtist">
-				<strong>{{ data.topArtist.name }}</strong> has had {{ formatDuration(data.topArtist.listenedSeconds) }}
-				of your time, more than any other artist.
-			</p>
-			<p v-if="listenerType">You are <strong>{{ listenerType }}</strong>.</p>
-			<p>
-				You have {{ plural(data.savedCount, "saved song") }} and {{ plural(data.playlistCount, "playlist") }},
-				skipped {{ plural(data.skipCount, "song") }}, searched {{ plural(data.searchCount, "time") }},
-				liked {{ plural(data.likedCount, "song") }} and said "not for me" to {{ plural(data.dislikedCount, "song") }}.
-			</p>
-		</div>
+		<dl v-else class="stored">
+			<template v-for="[label, count] in stored" :key="label">
+				<dt>{{ label }}</dt>
+				<dd>{{ count.toLocaleString("en") }}</dd>
+			</template>
+		</dl>
 
 		<p class="muted">
-			We store your listening history, skips, queueing, searches, recommendations shown to you,
-			saved songs, likes, playlists and settings to make the app yours.
+			We also store your settings, the type of device you play on and your playback position, to make the app
+			yours. See <NuxtLink to="/listening">your listening</NuxtLink> for what you have been playing.
 		</p>
 		<Button @click="confirmOpen = true">Delete my data</Button>
 
@@ -152,7 +125,21 @@ const deleteData = async () => {
 	}
 }
 
-.story,
+.stored {
+	display: grid;
+	grid-template-columns: auto auto;
+	gap: 0.25rem 2rem;
+
+	dd {
+		text-align: right;
+		font-variant-numeric: tabular-nums;
+	}
+}
+
+.muted a {
+	color: inherit;
+}
+
 .confirm {
 	display: flex;
 	flex-direction: column;

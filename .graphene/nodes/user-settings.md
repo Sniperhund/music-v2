@@ -1,6 +1,6 @@
 ---
 type: subsystem
-summary: /settings page: synced per-user settings (equalizer) and the "Your data" section (overview plus delete all data); GET/PATCH /api/user/settings, GET/DELETE /api/user/data, useUserSettings
+summary: /settings (equalizer, "What we store" counts, delete all data) and /listening (period-based listening summary); GET/PATCH /api/user/settings, GET/DELETE /api/user/data, GET /api/user/listening
 entry_points:
   - shared/utils/settings.ts
   - app/pages/settings.vue
@@ -17,6 +17,11 @@ covers:
   - app/utils/equalizer.ts
   - app/utils/equalizerFile.ts
   - app/ui/VerticalSlider.vue
+  - app/pages/listening.vue
+  - app/components/Listening/
+  - server/api/user/listening/
+  - server/utils/listening.ts
+  - shared/utils/listening.ts
 last_commit: bd64b5f
 edges:
   - to: auth type: depends_on reason: settings are a field on the User model, endpoints require auth
@@ -27,3 +32,4 @@ edges:
 - The EQ has two modes with separate stored curves: simple (equalizerGains, 10 sliders) and advanced (equalizerBands parametric + equalizerPresets). Definitions and validators are in shared/utils/equalizer.ts; activeEqBands picks what plays. User approved advanced-mode forced sizes: graph 16rem tall, 14px points, band inputs 100% of their grid column. Preamp is always automatic (imported Preamp lines are ignored). <!-- id:73f6 -->
 - DELETE /api/user/data clears everything about the user except the account and sign-ins. Any new per-user collection or User field must be added there (and to the modal text in components/Settings/YourData.vue). <!-- id:5554 -->
 - The delete-data confirm button is ui/Button with only its colour overridden. <!-- id:9dfc -->
+- /listening was built from the proposal at https://claude.ai/artifact/1MJAFPe7mjKR6nqUkxHSmj. User chose its own page (not inside settings) and approved these forced sizes only: 8rem chart with percentage bar heights, 0.5rem share bars with percentage segments, 40x40px artist pictures. The calculation is a pure function (server/utils/listening.ts) over all the user's plays. It refreshes on tab return and on the player's countedPlays ref. <!-- id:c150 -->

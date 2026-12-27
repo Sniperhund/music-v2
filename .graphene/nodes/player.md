@@ -27,3 +27,4 @@ edges:
 - Queued tracks have no lyrics text, only lyrics {synced} or null. <!-- id:9c36 -->
 - The expand icon in Player/index.vue prefetches the current song's lyrics on pointerenter (see the fullscreen node). <!-- id:8684 -->
 - PlayerRatingPrompt is rendered inside the player article; index.vue offsets it when the player is inactive (slid off screen). <!-- id:2a04 -->
+- usePlayer().countedPlays goes up the first time each listen is saved as a counted play; the /listening page watches it to refresh. <!-- id:91df -->
