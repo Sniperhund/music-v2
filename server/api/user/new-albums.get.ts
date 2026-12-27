@@ -1,4 +1,5 @@
 import { getQuery, setResponseStatus } from "h3"
+import mongoose from "mongoose"
 import { Album } from "#server/models/album"
 import { Track } from "#server/models/track"
 import { User } from "#server/models/user"
@@ -27,11 +28,13 @@ export default defineAuthenticatedEventHandler(async (event) => {
 	if (!artistIds.length) return []
 
 	const savedAlbumIds = [...new Set(savedTracks.map((track: any) => track.album?.toString()).filter(Boolean))]
+	// Aggregation does not cast strings to ObjectIds the way queries do.
+	const toObjectId = (id: string) => new mongoose.Types.ObjectId(id)
 	const albums = await Album.aggregate([
 		{
 			$match: {
-				artists: { $in: artistIds },
-				...(savedAlbumIds.length ? { _id: { $nin: savedAlbumIds } } : {}),
+				artists: { $in: artistIds.map(toObjectId) },
+				...(savedAlbumIds.length ? { _id: { $nin: savedAlbumIds.map(toObjectId) } } : {}),
 			},
 		},
 		{
