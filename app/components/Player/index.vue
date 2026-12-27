@@ -22,7 +22,7 @@ onMounted(() => {
 
 const song = useSong()
 const { data: user } = useApiFetch<{ role?: string }>("/user")
-const { isDisliked, toggleDisliked } = useDislikedTracks()
+const { feedbackMenuItems } = useTrackFeedback()
 const {
 	items: verificationMenuItems,
 	minorChangesModalOpen,
@@ -65,15 +65,7 @@ const prefetchSongLyrics = () => {
 
 const menuItems = computed<DropdownMenuItem[][]>(() => [
 	...(user.value?.role === "admin" ? verificationMenuItems.value : []),
-	[
-		{
-			label: isDisliked(song.value?._id) ? "Undo not for me" : "Not for me",
-			icon: isDisliked(song.value?._id) ? "lucide:thumbs-up" : "lucide:thumbs-down",
-			onSelect() {
-				if (song.value) void toggleDisliked(song.value._id)
-			},
-		},
-	],
+	feedbackMenuItems(song.value?._id),
 ])
 </script>
 

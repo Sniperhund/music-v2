@@ -11,5 +11,9 @@ export default defineAuthenticatedEventHandler(async (event) => {
 
 	const result = await User.updateOne({ _id: user._id }, { $addToSet: { dislikedTracks: parsedId.value } })
 	if (result.modifiedCount) await recordActivity(user._id, [{ type: "dislike", trackId: parsedId.value }])
+
+	// Marking a track one way takes back the other.
+	const other = await User.updateOne({ _id: user._id }, { $pull: { likedTracks: parsedId.value } })
+	if (other.modifiedCount) await recordActivity(user._id, [{ type: "unlike", trackId: parsedId.value }])
 	return {}
 })

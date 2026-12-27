@@ -18,7 +18,7 @@ export default defineAuthenticatedEventHandler(async (event) => {
 		Party.updateMany({ memberIds: userId }, { $pull: { memberIds: userId } }),
 		User.updateOne(
 			{ _id: userId },
-			{ $set: { savedTracks: [], recentlyPlayedAlbums: [], dislikedTracks: [], settings: {} } },
+			{ $set: { savedTracks: [], recentlyPlayedAlbums: [], likedTracks: [], dislikedTracks: [], settings: {} } },
 		),
 	])
 	return {}

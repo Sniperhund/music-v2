@@ -50,6 +50,9 @@ const operations: ApiOperation[] = [
 	{ method: "get", path: "/user/station", tag: "User", summary: "Get the next tracks of the current user's station", auth: true, query: ["exclude"], response: "TrackList" },
 	{ method: "post", path: "/user/playback-events", tag: "User", summary: "Record or update a counted play", auth: true, body: "json" },
 	{ method: "post", path: "/user/activity", tag: "User", summary: "Record a skip, queue action, search or exposure", auth: true, body: "json" },
+	{ method: "get", path: "/user/liked-tracks", tag: "User", summary: "Get the IDs of liked tracks", auth: true },
+	{ method: "put", path: "/user/liked-tracks", tag: "User", summary: "Like a track", auth: true, query: ["id"], response: "EmptyObject" },
+	{ method: "delete", path: "/user/liked-tracks", tag: "User", summary: "Remove a like", auth: true, query: ["id"], response: "EmptyObject" },
 	{ method: "get", path: "/user/disliked-tracks", tag: "User", summary: "Get the IDs of tracks marked not for me", auth: true },
 	{ method: "put", path: "/user/disliked-tracks", tag: "User", summary: "Mark a track not for me", auth: true, query: ["id"], response: "EmptyObject" },
 	{ method: "delete", path: "/user/disliked-tracks", tag: "User", summary: "Undo not for me", auth: true, query: ["id"], response: "EmptyObject" },
@@ -168,7 +171,7 @@ function operationSpec(operation: ApiOperation) {
 		...(operation.path === "/admin/track" && operation.method === "post"
 			? { 500: jsonResponse("Track processing failed") }
 			: {}),
-		...(operation.method === "delete" && operation.path !== "/admin/track" && operation.path !== "/user/disliked-tracks" && operation.path !== "/user/data"
+		...(operation.method === "delete" && operation.path !== "/admin/track" && operation.path !== "/user/disliked-tracks" && operation.path !== "/user/liked-tracks" && operation.path !== "/user/data"
 			? { 409: jsonResponse("Resource has dependents", ref("DependentError")) }
 			: {}),
 	}

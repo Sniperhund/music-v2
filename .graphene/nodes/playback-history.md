@@ -9,6 +9,7 @@ covers:
   - server/api/user/playback-handoff/
   - server/api/user/playback-events/
   - server/api/user/activity/
+  - server/api/user/liked-tracks/
   - server/api/user/disliked-tracks/
   - server/api/user/replay/
   - server/api/user/listening-stats/
@@ -19,7 +20,7 @@ covers:
   - server/models/listen-context.ts
   - shared/utils/activity.ts
   - app/utils/activity.ts
-  - app/composables/useDislikedTracks.ts
+  - app/composables/useTrackFeedback.ts
   - app/pages/replay/
   - app/components/Replay/
   - app/utils/replay.ts

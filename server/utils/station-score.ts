@@ -4,6 +4,7 @@ import type { ListenContext } from "#shared/utils/activity"
 const WEIGHTS = {
 	earlySkip: -1.5,
 	lateSkip: -0.25,
+	liked: 4,
 	saved: 3,
 	unsave: -2,
 	playlistAdd: 2,
@@ -83,11 +84,12 @@ const addWeight = (weights: Map<string, number>, key: string, weight: number) =>
 	weights.set(key, (weights.get(key) ?? 0) + weight)
 
 /** Turns a user's behaviour into a score per song, artist and genre. Newer behaviour counts more. */
-export function scoreTaste({ library, plays, actions, savedIds, dislikedIds, now }: {
+export function scoreTaste({ library, plays, actions, savedIds, likedIds, dislikedIds, now }: {
 	library: Map<string, ScoredTrack>
 	plays: Play[]
 	actions: Action[]
 	savedIds: Set<string>
+	likedIds: Set<string>
 	dislikedIds: Set<string>
 	now: number
 }) {
@@ -111,8 +113,9 @@ export function scoreTaste({ library, plays, actions, savedIds, dislikedIds, now
 			for (const artist of action.artistIds) addWeight(artists, artist, WEIGHTS.searchClick * decay(action.at))
 		} else add(action.trackId, actionValue(action) * decay(action.at))
 	}
-	// Saving stands for as long as the song stays saved.
+	// Saving and liking stand for as long as the mark does.
 	for (const id of savedIds) add(id, WEIGHTS.saved)
+	for (const id of likedIds) add(id, WEIGHTS.liked)
 	for (const id of dislikedIds) {
 		for (const artist of library.get(id)?.artists ?? []) addWeight(artists, artist, WEIGHTS.dislikedArtist)
 	}

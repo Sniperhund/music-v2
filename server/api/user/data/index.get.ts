@@ -10,8 +10,8 @@ export default defineAuthenticatedEventHandler(async (event) => {
 	const { _id: userId } = await requireAuthenticatedUser(event)
 	const [user, stats, trackIds, hours, activity, playlistCount] = await Promise.all([
 		User.findById(userId)
-			.select("createdAt savedTracks dislikedTracks")
-			.lean<{ createdAt?: Date; savedTracks?: unknown[]; dislikedTracks?: unknown[] }>(),
+			.select("createdAt savedTracks likedTracks dislikedTracks")
+			.lean<{ createdAt?: Date; savedTracks?: unknown[]; likedTracks?: unknown[]; dislikedTracks?: unknown[] }>(),
 		getReplayStats(userId),
 		PlaybackEvent.distinct("trackId", { userId }),
 		// The listener's own hour of day, so only plays that recorded their UTC offset.
@@ -45,6 +45,7 @@ export default defineAuthenticatedEventHandler(async (event) => {
 		skipCount: counts.get("skip") ?? 0,
 		searchCount: (counts.get("search-click") ?? 0) + (counts.get("search-miss") ?? 0),
 		savedCount: user?.savedTracks?.length ?? 0,
+		likedCount: user?.likedTracks?.length ?? 0,
 		dislikedCount: user?.dislikedTracks?.length ?? 0,
 		playlistCount,
 		topTrack: topTrack ? { name: topTrack.track.name, playCount: topTrack.playCount } : null,

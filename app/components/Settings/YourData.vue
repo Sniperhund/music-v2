@@ -11,6 +11,7 @@ interface UserData {
 	skipCount: number
 	searchCount: number
 	savedCount: number
+	likedCount: number
 	dislikedCount: number
 	playlistCount: number
 	topTrack: { name: string; playCount: number } | null
@@ -100,14 +101,14 @@ const deleteData = async () => {
 			<p v-if="listenerType">You are <strong>{{ listenerType }}</strong>.</p>
 			<p>
 				You have {{ plural(data.savedCount, "saved song") }} and {{ plural(data.playlistCount, "playlist") }},
-				skipped {{ plural(data.skipCount, "song") }}, searched {{ plural(data.searchCount, "time") }}
-				and said "not for me" to {{ plural(data.dislikedCount, "song") }}.
+				skipped {{ plural(data.skipCount, "song") }}, searched {{ plural(data.searchCount, "time") }},
+				liked {{ plural(data.likedCount, "song") }} and said "not for me" to {{ plural(data.dislikedCount, "song") }}.
 			</p>
 		</div>
 
 		<p class="muted">
 			We store your listening history, skips, queueing, searches, recommendations shown to you,
-			saved songs, playlists and settings to make the app yours.
+			saved songs, likes, playlists and settings to make the app yours.
 		</p>
 		<Button @click="confirmOpen = true">Delete my data</Button>
 
@@ -116,7 +117,7 @@ const deleteData = async () => {
 				<h2 id="delete-data-title">Delete all your data?</h2>
 				<p>
 					This permanently deletes your listening history and Replays, saved songs, playlists,
-					recently played, searches and other activity, "not for me" choices and settings,
+					recently played, searches and other activity, likes, "not for me" choices and settings,
 					including equalizer presets.
 				</p>
 				<p>Your account stays and you remain signed in. This cannot be undone.</p>

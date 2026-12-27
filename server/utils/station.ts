@@ -60,7 +60,7 @@ export async function pickStationTrackIds(
 	const now = Date.now()
 	const since = new Date(now - TASTE_WINDOW_MS)
 	const [user, events, activities, offers, playedIds, skippedIds, playlistIds, tracks, albums] = await Promise.all([
-		User.findById(userId).select("savedTracks dislikedTracks").lean<{ savedTracks?: unknown[]; dislikedTracks?: unknown[] }>(),
+		User.findById(userId).select("savedTracks likedTracks dislikedTracks").lean<{ savedTracks?: unknown[]; likedTracks?: unknown[]; dislikedTracks?: unknown[] }>(),
 		PlaybackEvent.find({ userId, startedAt: { $gte: since } })
 			.select("trackId startedAt listenedSeconds completed source intent endReason")
 			.lean<any[]>(),
@@ -110,7 +110,8 @@ export async function pickStationTrackIds(
 
 	const savedIds = new Set((user?.savedTracks ?? []).map(String))
 	const dislikedIds = new Set((user?.dislikedTracks ?? []).map(String))
-	const taste = scoreTaste({ library, plays, actions, savedIds, dislikedIds, now })
+	const likedIds = new Set((user?.likedTracks ?? []).map(String))
+	const taste = scoreTaste({ library, plays, actions, savedIds, likedIds, dislikedIds, now })
 
 	// Removed only now, so that dislikes can still count against their artists.
 	for (const id of dislikedIds) library.delete(id)
@@ -134,7 +135,7 @@ export async function pickStationTrackIds(
 	const artistTrackCounts = new Map<string, number>()
 	for (const track of all) for (const artist of track.artists) addWeight(artistTrackCounts, artist, 1)
 
-	const tried = new Set([...playedIds.map(String), ...skippedIds.map(String), ...savedIds])
+	const tried = new Set([...playedIds.map(String), ...skippedIds.map(String), ...savedIds, ...likedIds])
 	const triedArtists = new Set([...tried].flatMap((id) => library.get(id)?.artists ?? []))
 	const offerCounts = new Map<string, number>()
 	for (const offer of offers) for (const id of offer.itemIds ?? []) addWeight(offerCounts, String(id), 1)
@@ -173,7 +174,7 @@ export async function pickStationTrackIds(
 		else if (draw < SAVED_SHARE + UNTRIED_SHARE) slots.untried++
 		else if (draw < SAVED_SHARE + UNTRIED_SHARE + FAMILIAR_SHARE) slots.familiar++
 	}
-	take(fresh.filter((track) => savedIds.has(track.id)), slots.saved, chance)
+	take(fresh.filter((track) => savedIds.has(track.id) || likedIds.has(track.id)), slots.saved, chance)
 	take(fresh.filter((track) => !tried.has(track.id)), slots.untried, untriedWeight)
 	take(fresh.filter((track) => tried.has(track.id) && familiarWeight(track) > 0), slots.familiar, familiarWeight)
 	take(
