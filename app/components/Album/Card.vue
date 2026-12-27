@@ -1,7 +1,10 @@
 <script setup lang="ts">
 import type { Album } from "@/utils/types"
 import { prefetchRequest } from "@/utils/requestCache"
-import { formatAlbumVerificationTooltip, getAlbumVerificationState } from "@/utils/albumVerification"
+import {
+	formatAlbumVerificationTooltip,
+	getAlbumVerificationState,
+} from "@/utils/albumVerification"
 
 type AlbumProps = Omit<Omit<Album, "genre">, "artists"> & {
 	artists: Array<Omit<Artist, "file">>
@@ -12,7 +15,9 @@ const props = defineProps<AlbumProps>()
 
 const verificationState = computed(() => getAlbumVerificationState(props))
 
-const verificationTooltip = computed(() => formatAlbumVerificationTooltip(props))
+const verificationTooltip = computed(() =>
+	formatAlbumVerificationTooltip(props),
+)
 
 const prefetchAlbum = () => {
 	prefetchRequest(`/albums/${props._id}`)
@@ -55,6 +60,8 @@ const prefetchAlbum = () => {
 
 .card {
 	@include fontSize(14px);
+
+	max-width: 240px;
 
 	display: flex;
 	flex-direction: column;
