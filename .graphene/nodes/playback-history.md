@@ -35,3 +35,4 @@ last_commit: 8247160308d89aff94ab3e91d35ce052b6632d48
 - PlaybackEvent holds only counted plays; everything else (skips, queue actions, saves, playlist edits, search, exposure, dislikes) is in UserActivity, so replays, stats and station weighting stay unaffected. A skip is deleted if the same sessionId later counts as a play. <!-- id:b8ac -->
 - The clear-my-data option in settings, earlier deferred, now exists (see user-settings); activity still has no TTL. <!-- id:50cd -->
 - User decided activity data never expires automatically (no TTL); it is only removed explicitly. <!-- id:8bae -->
+- postActivity (app/utils/activity.ts) returns a promise that never rejects; the station waits on it, and on the listen's own request, before choosing its next song. <!-- id:eaa8 -->

@@ -23,3 +23,4 @@ edges:
 - All taste weights live in server/utils/station-score.ts (pure functions); station.ts loads the data and fills the batch (saved, untried, familiar, genre shares). Disliked songs are removed from candidates after scoring so they can still count against their artists. <!-- id:63dd -->
 - Time-of-day, device and shuffle/repeat scoring (step 4 of the station plan) is deliberately not built: the user's plan waits for a few weeks of collected data. <!-- id:9749 -->
 - No test framework: compare old and new picks by bundling both station.ts versions with esbuild (--alias #server and #shared) and sampling many batches against a throwaway mongod. <!-- id:23bf -->
+- The user wants the station to show only its next song and re-pick from new data, so it feels live. GET /user/station returns one track, so batch shares are drawn per slot by chance (rounding shares of 1 would always give familiar). <!-- id:a3a7 -->

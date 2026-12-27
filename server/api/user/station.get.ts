@@ -5,7 +5,8 @@ import { parseMongoIds, validationResponse } from "#server/utils/api-validation"
 import { pickStationTrackIds } from "#server/utils/station"
 import { recordActivity } from "#server/utils/activity"
 
-const STATION_BATCH_SIZE = 25
+// One song at a time, so each pick can use everything known so far.
+const STATION_BATCH_SIZE = 1
 
 export default defineAuthenticatedEventHandler(async (event) => {
 	const user = await requireAuthenticatedUser(event)

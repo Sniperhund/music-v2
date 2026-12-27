@@ -27,7 +27,7 @@ const emit = defineEmits<{
 const route = useRoute()
 
 const hovering = ref(false)
-const { playAlbum, addToFrontOfQueue, addToQueue } = usePlayer()
+const { playAlbum, addToFrontOfQueue, addToQueue, refreshStation } = usePlayer()
 const toast = useToast()
 const { data: playlistsData } = useApiFetch<import("@/utils/types").Playlist[]>("/user/playlists")
 const playlists = computed(() => playlistsData.value ?? [])
@@ -44,6 +44,7 @@ const addTrackToPlaylist = async (playlistId: string, playlistName: string) => {
 			body: { trackId: props.track._id },
 		})
 		toast.show(`Added to ${playlistName}`)
+		refreshStation()
 	} catch {
 		toast.show("Could not add song to playlist")
 	}

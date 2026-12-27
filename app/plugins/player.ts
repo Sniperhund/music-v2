@@ -41,7 +41,8 @@ export default defineNuxtPlugin((nuxtApp) => {
 	const VOLUME_STORAGE_KEY = "music-v2-player-volume"
 	const HANDOFF_SYNC_INTERVAL_MS = 15_000
 	const HANDOFF_ENABLED = !import.meta.dev
-	const STATION_REFILL_THRESHOLD = 5
+	// How long choosing the next station song waits for the last listen to be saved.
+	const STATION_REPORT_TIMEOUT_MS = 3000
 	const STATION_HISTORY_LIMIT = 100
 	const DEFAULT_VOLUME = 0.5
 	const DEBUG_BEAT_ANALYSIS = false
@@ -67,7 +68,11 @@ export default defineNuxtPlugin((nuxtApp) => {
 	const stationActive = ref(false)
 	// Bumped whenever the queue is replaced, so late station responses are dropped.
 	let stationGeneration = 0
-	let stationRefill: Promise<void> | null = null
+	let stationRequest: Promise<void> | null = null
+	// New data arrived while the next song was already being chosen.
+	let stationOutdated = false
+	// The upcoming song the station chose, as opposed to ones the user queued.
+	const stationPick = shallowRef<Track | null>(null)
 	let stationStarting = false
 	const isPlaying = ref(false)
 	const beatEnergy = ref(0)
@@ -152,6 +157,8 @@ export default defineNuxtPlugin((nuxtApp) => {
 	let listen: Listen | null = null
 	// How the next Howl to be created was started.
 	let pendingIntent: ListenContext["intent"] = "direct"
+	// Settles once the last listen that ended has been saved.
+	let reported: Promise<unknown> = Promise.resolve()
 	let shuffled = false
 	const trackSources = new WeakMap<Track, PlaySource>()
 	const router = useRouter()
@@ -721,12 +728,13 @@ export default defineNuxtPlugin((nuxtApp) => {
 		const endReason = current.completed ? "finished" : reason
 		if (countsAsPlay(current)) {
 			sendListen(current, endReason, immediately)
+			reported = current.requests
 			return
 		}
 		// Loaded but never played, e.g. a restored queue that was replaced.
 		if (!current.startedAt && reason !== "skipped") return
 		if (current.completed || !useAuth().authenticated.value) return
-		postActivity({
+		reported = postActivity({
 			...current.context,
 			type: "skip",
 			trackId: current.track._id,
@@ -998,6 +1006,7 @@ export default defineNuxtPlugin((nuxtApp) => {
 			stationActive.value = handoff.station === true
 			for (const track of tracks) setSource(track, { type: stationActive.value ? "station" : "handoff" })
 			setSource(currentTrack, { type: "handoff" })
+			if (stationActive.value) stationPick.value = queue.value.at(-1) ?? null
 			pendingIntent = "autoplay"
 			const restoredSound = await createHowl(currentTrack)
 			if (!restoredSound) return
@@ -1050,7 +1059,7 @@ export default defineNuxtPlugin((nuxtApp) => {
 		// Skipping faster than the station refills must not run the queue dry.
 		if (stationActive.value && !queue.value.length) {
 			const generation = stationGeneration
-			await refillStation()
+			await updateStationPick()
 			if (generation !== stationGeneration) return
 		}
 		endListen(intent === "next" ? "skipped" : intent === "autoplay" ? "finished" : "replaced")
@@ -1124,7 +1133,7 @@ export default defineNuxtPlugin((nuxtApp) => {
 	const recordQueued = (song: Track, type: "queue-next" | "queue-add") => {
 		const source = routeSource()
 		setSource(song, source)
-		if (useAuth().authenticated.value) postActivity({ type, trackId: song._id, source })
+		if (useAuth().authenticated.value) void postActivity({ type, trackId: song._id, source }).then(refreshStation)
 	}
 
 	const addToQueue = (song: Track) => {
@@ -1226,7 +1235,7 @@ export default defineNuxtPlugin((nuxtApp) => {
 	const endStation = () => {
 		stationActive.value = false
 		stationGeneration++
-		stationRefill = null
+		stationRequest = null
 	}
 
 	const trimStationHistory = () => {
@@ -1237,38 +1246,67 @@ export default defineNuxtPlugin((nuxtApp) => {
 	const fetchStationTracks = (exclude: string[]) =>
 		$fetch<Track[]>("/api/user/station", { params: { exclude } })
 
-	const refillStation = () => {
-		if (stationRefill) return stationRefill
+	const isStationPick = (track: Track) => toRaw(track) === toRaw(stationPick.value)
+
+	// Puts the new pick where the old one was, leaving songs the user queued in place.
+	const setStationPick = (track: Track) => {
+		setSource(track, { type: "station" })
+		// A pick that has already started playing stays in the current queue.
+		const upcoming = queue.value.some(isStationPick)
+		for (const list of [queue, currentQueue]) {
+			const index = upcoming ? list.value.findIndex(isStationPick) : -1
+			if (index < 0) list.value.push(track)
+			else list.value.splice(index, 1, track)
+		}
+		stationPick.value = track
+		trimStationHistory()
+	}
+
+	// Chooses the upcoming song, again if there already is one.
+	const updateStationPick = (): Promise<void> => {
+		if (stationRequest) {
+			stationOutdated = true
+			return stationRequest
+		}
+		stationOutdated = false
 		const generation = stationGeneration
-		// Newest last, so the server can avoid repeating the last queued artist.
-		const exclude = [
-			...prevQueue.value.slice(0, STATION_HISTORY_LIMIT).reverse(),
-			...(currentSong.value ? [currentSong.value] : []),
-			...queue.value,
-		].map((track) => track._id)
-		const request = fetchStationTracks(exclude)
-			.then((tracks) => {
-				if (generation !== stationGeneration) return
-				const queued = new Set([currentSong.value, ...queue.value].map((track) => track?._id))
-				for (const track of tracks.filter((track) => !queued.has(track._id))) {
-					setSource(track, { type: "station" })
-					enqueue(track)
-				}
-				trimStationHistory()
+		let requestedSong: string | undefined
+		const timeout = new Promise((resolve) => setTimeout(resolve, STATION_REPORT_TIMEOUT_MS))
+		const request = Promise.race([reported, timeout])
+			.then(() => {
+				requestedSong = currentSong.value?._id
+				// The current song goes last, so the server neither repeats it nor its artist.
+				return fetchStationTracks([
+					...prevQueue.value.slice(0, STATION_HISTORY_LIMIT).reverse(),
+					...(currentSong.value ? [currentSong.value] : []),
+				].map((track) => track._id))
+			})
+			.then(([track]) => {
+				if (generation !== stationGeneration || !track) return
+				// The listener moved on while this was being chosen.
+				if (currentSong.value?._id !== requestedSong) stationOutdated = true
+				if (currentSong.value?._id !== track._id) setStationPick(track)
 			})
 			.catch(() => {
-				// The next queue change retries.
+				// The next song change retries.
 			})
 			.finally(() => {
-				if (stationRefill === request) stationRefill = null
+				if (stationRequest !== request) return
+				stationRequest = null
+				if (stationOutdated) void updateStationPick()
 			})
-		stationRefill = request
+		stationRequest = request
 		return request
 	}
 
+	const refreshStation = () => {
+		if (stationActive.value) void updateStationPick()
+	}
+
 	if (import.meta.client) {
-		watch([stationActive, () => queue.value.length], ([active, length]) => {
-			if (active && length <= STATION_REFILL_THRESHOLD) void refillStation()
+		const hasStationPick = computed(() => queue.value.some(isStationPick))
+		watch([stationActive, hasStationPick, currentSong], ([active, hasPick]) => {
+			if (active && !hasPick) void updateStationPick()
 		})
 	}
 
@@ -1286,6 +1324,7 @@ export default defineNuxtPlugin((nuxtApp) => {
 				setSource(track, { type: "station" })
 				enqueue(track)
 			}
+			stationPick.value = null
 			stationActive.value = true
 			await next(true, "direct")
 		} finally {
@@ -1299,6 +1338,7 @@ export default defineNuxtPlugin((nuxtApp) => {
 		queue.value = queue.value.filter((track) => track._id !== trackId)
 		currentQueue.value = currentQueue.value.filter((track) => track._id !== trackId)
 		if (currentSong.value?._id === trackId) await next()
+		else refreshStation()
 	}
 
 	// Album
@@ -1381,6 +1421,7 @@ export default defineNuxtPlugin((nuxtApp) => {
 				playAlbumAtIndex,
 				playStation,
 				removeFromStation,
+				refreshStation,
 				discardPlayback,
 				playAdminVerificationTracks,
 				updateQueuedAlbumVerification,

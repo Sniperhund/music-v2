@@ -7,7 +7,7 @@ export const deviceContext = (): ListenContext => ({
 
 /** Records activity in the background; a failure never interrupts the user. */
 export const postActivity = (activity: ListenContext & { type: string } & Record<string, unknown>) => {
-	void $fetch("/api/user/activity", {
+	return $fetch("/api/user/activity", {
 		method: "POST",
 		body: { ...deviceContext(), ...activity },
 		keepalive: true,

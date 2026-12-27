@@ -7,6 +7,7 @@ interface TrackMembership {
 
 export const useTrackLibrary = (trackId: MaybeRefOrGetter<string | undefined>) => {
 	const toast = useToast()
+	const { refreshStation } = usePlayer()
 	const isSaved = ref<boolean | null>(null)
 	const saving = ref(false)
 
@@ -41,6 +42,7 @@ export const useTrackLibrary = (trackId: MaybeRefOrGetter<string | undefined>) =
 				params: { id },
 			})
 			isSaved.value = !wasSaved
+			refreshStation()
 			toast.show(
 				wasSaved ? "Removed from Library" : "Saved to Library",
 				"success",

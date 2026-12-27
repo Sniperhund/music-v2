@@ -123,8 +123,13 @@ export async function pickStationTrackIds(
 	)
 	const all = [...library.values()]
 	const unqueued = all.filter((track) => !excluded.has(track.id))
-	const candidates = unqueued.length >= MIN_CANDIDATES ? unqueued : all
-	const fresh = candidates.filter((track) => !recentlyPlayed.has(track.id))
+	// The current song comes last in `exclude` and is never picked again straight away.
+	const candidates = unqueued.length >= MIN_CANDIDATES ? unqueued : all.filter((track) => track.id !== exclude.at(-1))
+	const unheard = candidates.filter((track) => !recentlyPlayed.has(track.id))
+	// Avoids the same artist twice in a row, where possible.
+	const previousArtists = library.get(exclude.at(-1) ?? "")?.artists ?? []
+	const varied = unheard.filter((track) => !track.artists.some((artist) => previousArtists.includes(artist)))
+	const fresh = varied.length ? varied : unheard
 
 	const artistTrackCounts = new Map<string, number>()
 	for (const track of all) for (const artist of track.artists) addWeight(artistTrackCounts, artist, 1)
@@ -160,9 +165,17 @@ export async function pickStationTrackIds(
 		for (const track of weightedOrder(available, weight).slice(0, Math.max(0, count))) picked.set(track.id, track)
 	}
 
-	take(fresh.filter((track) => savedIds.has(track.id)), Math.round(limit * SAVED_SHARE), chance)
-	take(fresh.filter((track) => !tried.has(track.id)), Math.round(limit * UNTRIED_SHARE), untriedWeight)
-	take(fresh.filter((track) => tried.has(track.id) && familiarWeight(track) > 0), Math.round(limit * FAMILIAR_SHARE), familiarWeight)
+	// Each place is drawn by chance, so the shares hold even when picking one song at a time.
+	const slots = { saved: 0, untried: 0, familiar: 0 }
+	for (let i = 0; i < limit; i++) {
+		const draw = Math.random()
+		if (draw < SAVED_SHARE) slots.saved++
+		else if (draw < SAVED_SHARE + UNTRIED_SHARE) slots.untried++
+		else if (draw < SAVED_SHARE + UNTRIED_SHARE + FAMILIAR_SHARE) slots.familiar++
+	}
+	take(fresh.filter((track) => savedIds.has(track.id)), slots.saved, chance)
+	take(fresh.filter((track) => !tried.has(track.id)), slots.untried, untriedWeight)
+	take(fresh.filter((track) => tried.has(track.id) && familiarWeight(track) > 0), slots.familiar, familiarWeight)
 	take(
 		fresh.filter((track) => familiarWeight(track) > 0 || topGenres.has(track.genre)),
 		limit - picked.size,
@@ -172,6 +185,5 @@ export async function pickStationTrackIds(
 	take(fresh, limit - picked.size, chance)
 	take(candidates, limit - picked.size, chance)
 
-	const previousArtists = library.get(exclude.at(-1) ?? "")?.artists ?? []
 	return spreadArtists(weightedOrder([...picked.values()], () => 1), previousArtists).map((track) => track.id)
 }
