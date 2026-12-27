@@ -274,7 +274,7 @@ export const openApiDocument = {
 					artists: { type: "array", items: { anyOf: [{ type: "string", description: "MongoDB ObjectId" }, ref("Artist")] } },
 					fileDir: { type: "string" },
 					durationInSeconds: { type: "number" },
-					lyrics: ref("Lyrics"),
+					lyrics: { type: "object", nullable: true, description: "Null when the track has no lyrics. The text is served by /tracks/{id}/lyrics.", properties: { synced: { type: "boolean" } } },
 					verification: { type: "object", properties: { song: { type: "string", enum: ["undecided", "approved", "denied"] }, lyrics: { type: "string", enum: ["undecided", "approved", "approved-with-changes", "denied", "instrumental"] }, lyricsNote: { type: "string" } } },
 				},
 			},

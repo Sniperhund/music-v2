@@ -26,3 +26,4 @@ edges:
 - Queue filters live in buildVerificationQuery (server/utils/verified-tracks.ts), shared by the paginated queue endpoints and countVerificationTracks, which GET /api/admin/stats uses for the dashboard counts. <!-- id:e7e9 -->
 - The player bar ellipsis menu is shown to everyone (for "Not for me"); only its verification items are admin-only. <!-- id:d564 -->
 - As of 2026-12-27, verification data is not admin-gated on reads: non-admin track responses include verification.song/lyrics/lyricsNote, album responses include album.verification (plus per-album approved/denied/unverified counts where addAlbumTrackVerificationSummary runs), and Track/Row.vue and album cards show badges and tooltips to everyone. Only writes and /api/admin/* queues require admin. Replay is an exception: its $project omits verification. <!-- id:7025 -->
+- The client tells whether a track has lyrics from lyrics being non-null; the server returns null for blank text. <!-- id:5efc -->

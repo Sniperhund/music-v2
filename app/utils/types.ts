@@ -27,13 +27,16 @@ export interface Genre extends Base {
 	name: string
 }
 
+export interface Lyrics {
+	synced: boolean
+	text: string
+}
+
 export interface Track extends Base {
 	name: string
 	fileDir: string
-	lyrics: {
-		synced: boolean
-		text: string
-	} | null
+	/** Null when the track has no lyrics. Load the text with fetchLyrics. */
+	lyrics: Pick<Lyrics, "synced"> | null
 	verification?: {
 		song: VerificationStatus
 		lyrics: LyricsVerificationStatus

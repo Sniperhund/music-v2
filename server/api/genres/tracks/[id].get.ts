@@ -1,6 +1,7 @@
 import { getQuery, getRouterParam } from "h3"
 import mongoose, { type PipelineStage } from "mongoose"
 import { Track } from "../../../models/track"
+import { summarizeLyrics } from "#server/utils/track-lyrics"
 import { MAX_QUERY_LIMIT, parseMongoId, parseNumber, validationResponse } from "../../../utils/api-validation"
 import { defineAuthenticatedEventHandler, requireAuthenticatedUser } from "../../../utils/auth"
 
@@ -37,5 +38,6 @@ export default defineAuthenticatedEventHandler(async (event) => {
 		{ $unset: "album.artists" },
 	]
 
-	return Track.aggregate(pipeline)
+	const tracks = await Track.aggregate(pipeline)
+	return tracks.map((track) => ({ ...track, lyrics: summarizeLyrics(track.lyrics) }))
 })

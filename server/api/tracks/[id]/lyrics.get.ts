@@ -4,7 +4,7 @@ import { defineAuthenticatedEventHandler, requireAuthenticatedUser } from "../..
 import { parseMongoId, validationResponse } from "../../../utils/api-validation"
 
 export default defineAuthenticatedEventHandler(async (event) => {
-	await requireAuthenticatedUser(event)
+	await requireAuthenticatedUser(event, false, { allowBearer: true })
 
 	const parsedId = parseMongoId(getRouterParam(event, "id"))
 	if ("error" in parsedId) return validationResponse(event, parsedId.error)

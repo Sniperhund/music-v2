@@ -28,3 +28,4 @@ edges:
 - Album.aggregate does not cast IDs, so server/api/user/new-albums.get.ts must convert them to ObjectIds in $match; passing strings silently returns []. <!-- id:8546 -->
 - server/api/user/data/ sits under this node's path but belongs to the user-settings node. <!-- id:11ce -->
 - The track search index (server/utils/search-index.ts) already matches on lyrics.text as well as name, so lyric search exists at the query level; no match positions are requested (includeMatches is unset). <!-- id:b57f -->
+- Track responses carry lyrics {synced} or null, never the text (see project fact convention/lyrics-in-responses); search still indexes the text and strips it from results. <!-- id:6b57 -->

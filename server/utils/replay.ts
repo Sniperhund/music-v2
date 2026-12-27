@@ -1,4 +1,5 @@
 import { PlaybackEvent } from "#server/models/playback-event"
+import { summarizeLyrics } from "#server/utils/track-lyrics"
 
 export interface ReplayWindow {
 	from?: Date
@@ -68,7 +69,7 @@ export async function getReplayStats(userId: unknown, window: ReplayWindow = {})
 
 	return {
 		totals: totals[0] ?? { playCount: 0, listenedSeconds: 0, activeDays: 0 },
-		tracks,
+		tracks: tracks.map((entry) => ({ ...entry, track: { ...entry.track, lyrics: summarizeLyrics(entry.track.lyrics) } })),
 		artists,
 		albums,
 	}

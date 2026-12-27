@@ -7,6 +7,7 @@ import {
 } from "../utils/api-validation"
 import { defineAuthenticatedEventHandler, requireAuthenticatedUser } from "../utils/auth"
 import { getSearchIndexes } from "../utils/search-index"
+import { summarizeLyrics } from "#server/utils/track-lyrics"
 
 const searchTypes = ["track", "album", "artist", "default"] as const
 
@@ -64,7 +65,10 @@ export default defineAuthenticatedEventHandler(async (event) => {
 
 	// Keep the original API's split allocation, including when type selects one category.
 	results = {
-		tracks: results.tracks.slice(0, Math.ceil(limit / 3)),
+		// The index keeps the text so it can be searched.
+		tracks: results.tracks
+			.slice(0, Math.ceil(limit / 3))
+			.map((track) => ({ ...track, lyrics: summarizeLyrics(track.lyrics) })),
 		albums: results.albums.slice(0, Math.floor(limit / 3)),
 		artists: results.artists.slice(0, Math.floor(limit / 3)),
 	}

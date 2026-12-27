@@ -32,3 +32,4 @@ edges:
 - pages/search.vue records search-click and search-miss activity; a query that extends or shortens the previous one counts as the same search. <!-- id:9f8c -->
 - ui/Modal.vue without a width prop grows to fit its content, so a modal with long paragraphs spans the whole window (seen with the delete-data confirmation in components/Settings/YourData.vue). Setting a width needs the user's approval. <!-- id:3019 -->
 - The main content scrolls inside ui/Sidebar.vue's own overflow-y container, not the window, so an IntersectionObserver needs scrollMargin (rootMargin does not reach into it); see pages/replay/[period].vue. <!-- id:d5bf -->
+- Track.lyrics in app/utils/types.ts is {synced} or null; the text type is Lyrics, loaded through app/utils/lyrics.ts. <!-- id:4ba7 -->

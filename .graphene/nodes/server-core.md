@@ -24,3 +24,4 @@ last_commit: 8247160308d89aff94ab3e91d35ce052b6632d48
 - PlaybackHandoff has a `station` boolean (default false) for station mode, and openapi.ts lists GET /user/station with a repeated `exclude` query field. <!-- id:6222 -->
 - Listening context fields shared by PlaybackEvent and UserActivity are defined once in models/listen-context.ts, with their allowed values in shared/utils/activity.ts. <!-- id:05ad -->
 - openapi.ts lists GET/DELETE /user/data. <!-- id:e6be -->
+- The Track schema has a toJSON transform that replaces lyrics text with {synced} or null; document.lyrics on the server still holds the text. <!-- id:cd19 -->

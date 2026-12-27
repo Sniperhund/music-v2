@@ -1,4 +1,7 @@
 <script setup lang="ts">
+import { fetchLyrics } from "@/utils/lyrics"
+import type { Lyrics } from "@/utils/types"
+
 const { animationDuration, offset, showScrollBar } = defineProps<{
 	animationDuration: number
 	offset: number
@@ -12,10 +15,31 @@ const debugView = useCookie("DEBUG_VIEW")
 const activeHighlightLead = 0.05
 const debugViewEnabled = computed(() => String(debugView.value ?? "") === "1")
 
-const parsedLyrics = computed(() => {
-	if (!song.value?.lyrics?.synced) return []
+// Loaded only while fullscreen is open.
+const lyrics = ref<Lyrics | null>(null)
 
-	return parseLyrics(song.value.lyrics.text)
+watch(
+	[() => (song.value?.lyrics ? song.value._id : undefined), fullscreen],
+	async ([trackId, isOpen], [previousTrackId]) => {
+		if (trackId !== previousTrackId) lyrics.value = null
+		if (!trackId || !isOpen) return
+
+		let stale = false
+		onWatcherCleanup(() => (stale = true))
+		try {
+			const result = await fetchLyrics(trackId)
+			if (!stale) lyrics.value = result
+		} catch {
+			// Tried again the next time fullscreen opens or the song changes.
+		}
+	},
+	{ immediate: true },
+)
+
+const parsedLyrics = computed(() => {
+	if (!lyrics.value?.synced) return []
+
+	return parseLyrics(lyrics.value.text)
 })
 const hasParsedLyrics = computed(() => parsedLyrics.value.length > 0)
 
@@ -192,7 +216,7 @@ const finalTransform = computed(() => {
 	/>
 	<div
 		ref="outer-ref"
-		v-if="song && song.lyrics && song.lyrics.synced && hasParsedLyrics"
+		v-if="lyrics?.synced && hasParsedLyrics"
 		class="synced-lyrics-container"
 		:style="{
 			height: `${(syncedHeight ?? 0) + topFadeExtension}px`,
@@ -222,14 +246,14 @@ const finalTransform = computed(() => {
 		</div>
 	</div>
 	<div
-		v-else-if="song?.lyrics?.text"
+		v-else-if="lyrics"
 		class="lyrics"
 		:style="{
 			height: `${height}px`,
 		}"
 		:class="{ show: showScrollBar }"
 	>
-		<p>{{ song.lyrics.text }}</p>
+		<p>{{ lyrics.text }}</p>
 	</div>
 </template>
 

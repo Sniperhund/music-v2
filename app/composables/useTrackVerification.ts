@@ -29,7 +29,7 @@ export const useTrackVerification = (getTrack: () => Track | undefined) => {
 	) => {
 		const track = getTrack()
 		if (!track) return false
-		const hasLyrics = track.verification?.lyrics !== "instrumental" && Boolean(track.lyrics?.text?.trim())
+		const hasLyrics = track.verification?.lyrics !== "instrumental" && Boolean(track.lyrics)
 		try {
 			await $fetch("/api/admin/verification", {
 				method: "PATCH",
@@ -103,10 +103,10 @@ export const useTrackVerification = (getTrack: () => Track | undefined) => {
 		return [[
 			{ label: `Track: ${song.value}`, icon: "lucide:music-2", children: decisionItems("song") },
 			{
-				label: `Lyrics: ${lyrics.value === "instrumental" ? "Instrumental" : track.lyrics?.text?.trim() ? lyrics.value : `No lyrics (${lyrics.value})`}`,
+				label: `Lyrics: ${lyrics.value === "instrumental" ? "Instrumental" : track.lyrics ? lyrics.value : `No lyrics (${lyrics.value})`}`,
 				icon: "lucide:align-left",
 				children: [
-					...(track.lyrics?.synced && track.lyrics.text.trim() ? lyricsDecisionItems : [denyLyricsItem]),
+					...(track.lyrics?.synced ? lyricsDecisionItems : [denyLyricsItem]),
 					instrumentalLyricsItem,
 				],
 			},

@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { fetchLyrics } from "@/utils/lyrics"
+import type { Lyrics } from "@/utils/types"
 import type { Field } from "~/components/Admin/ModalForm.vue"
 import type { Row } from "~/ui/Table.vue"
 
@@ -94,7 +96,7 @@ const modalFields: Field[] = [
 	{ key: "lyrics.synced", label: "Synced lyrics", type: "checkbox" },
 ]
 
-const serializeLyrics = (lyrics: Track["lyrics"] | undefined) => {
+const serializeLyrics = (lyrics: Lyrics | null | undefined) => {
 	if (!lyrics?.text?.trim()) return JSON.stringify(null)
 	return JSON.stringify(lyrics)
 }
@@ -194,7 +196,7 @@ const save = async (value: any) => {
 /**
  * @param id Set it to a value to make it edit instead of creating a new one
  */
-const show = (id?: string) => {
+const show = async (id?: string) => {
 	if (!id) {
 		item.value = undefined
 		showModal.value = true
@@ -207,6 +209,14 @@ const show = (id?: string) => {
 	if (!curItem) return
 
 	const transformed = { ...curItem }
+
+	// The list has no lyrics text, and saving without it would erase the lyrics.
+	try {
+		transformed.lyrics = await fetchLyrics(id)
+	} catch {
+		toast.show("Could not load the lyrics", "error")
+		return
+	}
 
 	if (transformed.album)
 		transformed.album = {

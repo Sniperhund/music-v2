@@ -24,3 +24,4 @@ edges:
 - Play source is kept per track object in a WeakMap (from the current route when queued), and intent in pendingIntent, read when the Howl is created. Internal queueing must use enqueue(): addToQueue records a user queue action. <!-- id:eff5 -->
 - discardPlayback() stops playback without reporting the listen, used before deleting user data so the player does not write it back. <!-- id:dd3d -->
 - Station mode keeps exactly one station-chosen upcoming song (stationPick; user-queued songs stay alongside). updateStationPick waits for the last listen to be saved (`reported`) before fetching; call refreshStation() after any action that changes taste data. prevQueue and currentQueue are capped at 100; stationGeneration drops late responses. <!-- id:0a84 -->
+- Queued tracks have no lyrics text, only lyrics {synced} or null. <!-- id:9c36 -->

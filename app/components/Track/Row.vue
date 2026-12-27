@@ -210,7 +210,7 @@ const verificationBadge = computed<"verified" | "partial" | "no-lyrics" | null>(
 	const track = props.track
 	if (!track) return null
 	const instrumental = track.verification?.lyrics === "instrumental"
-	if (!instrumental && !track.lyrics?.text?.trim()) return "no-lyrics"
+	if (!instrumental && !track.lyrics) return "no-lyrics"
 	const songApproved = track.verification?.song === "approved"
 	const lyricsStatus = track.verification?.lyrics
 	const lyricsApproved = lyricsStatus === "approved"
@@ -226,7 +226,7 @@ const remainingVerificationIssues = computed(() => {
 	const songStatus = track.verification?.song ?? "undecided"
 	const lyricsStatus = track.verification?.lyrics ?? "undecided"
 	const instrumental = track.verification?.lyrics === "instrumental"
-	const hasLyrics = !instrumental && Boolean(track.lyrics?.text?.trim())
+	const hasLyrics = !instrumental && Boolean(track.lyrics)
 	if (songStatus !== "approved") {
 		issues.push(songStatus === "denied" ? "Track denied" : "Track not approved")
 	}

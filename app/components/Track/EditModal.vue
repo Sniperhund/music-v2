@@ -2,6 +2,8 @@
 import type { Field } from "~/components/Admin/ModalForm.vue"
 import type { Option } from "~/ui/SearchSelect.vue"
 import { clearRequestCache } from "@/utils/requestCache"
+import { fetchLyrics } from "@/utils/lyrics"
+import type { Lyrics } from "@/utils/types"
 
 const props = defineProps<{ track?: Track }>()
 const open = defineModel<boolean>("open", { required: true })
@@ -23,17 +25,30 @@ const fields: Field[] = [
 	{ key: "lyrics.synced", label: "Synced lyrics", type: "checkbox" },
 ]
 
+// The form waits for the text: saving without it would erase the lyrics.
+const lyrics = ref<Lyrics | null>()
+onMounted(async () => {
+	if (!props.track) return
+	try {
+		lyrics.value = await fetchLyrics(props.track._id)
+	} catch {
+		toast.show("Could not load the lyrics", "error")
+		open.value = false
+	}
+})
+
 const item = computed(() => {
 	const track = props.track
-	if (!track) return undefined
+	if (!track || lyrics.value === undefined) return undefined
 	return {
 		...track,
+		lyrics: lyrics.value,
 		album: { ...track.album, value: track.album._id, label: track.album.name },
 		artists: track.artists.map((artist) => ({ ...artist, value: artist._id, label: artist.name })),
 	}
 })
 
-const serializeLyrics = (lyrics: Track["lyrics"] | undefined) => {
+const serializeLyrics = (lyrics: Lyrics | null | undefined) => {
 	if (!lyrics?.text?.trim()) return JSON.stringify(null)
 	return JSON.stringify(lyrics)
 }
@@ -59,6 +74,7 @@ const save = async (value: any) => {
 
 <template>
 	<AdminModalForm
+		v-if="item"
 		v-model:open="open"
 		:fields="fields"
 		:item="item"

@@ -141,7 +141,7 @@ nuxtApp.hook("page:finish", () => {
 
 			<div
 				class="content-container"
-				:class="{ lyrics: song.lyrics?.text }"
+				:class="{ lyrics: song.lyrics }"
 			>
 				<PlayerFullscreenTrackDisplay
 					:show-buttons="mouseMovedRecently"
@@ -164,7 +164,7 @@ nuxtApp.hook("page:finish", () => {
 		:track-status="fullscreenLyricsReviewTrack?.verification?.song"
 		:album-status="fullscreenLyricsReviewTrack?.album.verification"
 		:lyrics-status="fullscreenLyricsReviewTrack?.verification?.lyrics"
-		:has-lyrics="fullscreenLyricsReviewTrack?.verification?.lyrics !== 'instrumental' && Boolean(fullscreenLyricsReviewTrack?.lyrics?.text?.trim())"
+		:has-lyrics="fullscreenLyricsReviewTrack?.verification?.lyrics !== 'instrumental' && Boolean(fullscreenLyricsReviewTrack?.lyrics)"
 		:lyrics-synced="fullscreenLyricsReviewTrack?.lyrics?.synced"
 		@finish="finishReview"
 	/>

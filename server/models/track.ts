@@ -1,4 +1,5 @@
 import mongoose, { Schema, type Model } from "mongoose"
+import { summarizeLyrics } from "#server/utils/track-lyrics"
 import "./album"
 import "./artist"
 
@@ -21,6 +22,14 @@ const trackSchema = new Schema({
 		song: { type: String, enum: ["undecided", "approved", "denied"], default: "undecided", required: true },
 		lyrics: { type: String, enum: ["undecided", "approved", "approved-with-changes", "denied", "instrumental"], default: "undecided", required: true },
 		lyricsNote: { type: String, trim: true, maxlength: 1000 },
+	},
+})
+
+// Covers every response built from a document; lean and aggregate results skip this.
+trackSchema.set("toJSON", {
+	transform: (_document, result: Record<string, any>) => {
+		if (result.lyrics !== undefined) result.lyrics = summarizeLyrics(result.lyrics)
+		return result
 	},
 })
 
