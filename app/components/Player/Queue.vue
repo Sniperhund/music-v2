@@ -78,6 +78,7 @@ const playAt = (index: number) =>
 	playAlbumAtIndex(
 		queueRows.value.map((row) => row.track),
 		index,
+		{ keepStation: true },
 	)
 </script>
 

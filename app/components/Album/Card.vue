@@ -56,8 +56,6 @@ const prefetchAlbum = () => {
 .card {
 	@include fontSize(14px);
 
-	max-width: 240px;
-
 	display: flex;
 	flex-direction: column;
 	justify-content: start;

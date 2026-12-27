@@ -10,6 +10,7 @@ const playbackHandoffSchema = new Schema({
 	repeat: { type: Boolean, required: true },
 	repeatOnce: { type: Boolean, required: true },
 	wasPlaying: { type: Boolean, required: true },
+	station: { type: Boolean, default: false },
 	expiresAt: { type: Date, required: true, index: { expires: 0 } },
 	updatedAt: { type: Date, required: true },
 })

@@ -32,6 +32,7 @@ export default defineAuthenticatedEventHandler(async (event) => {
 			repeat: body.repeat,
 			repeatOnce: body.repeatOnce,
 			wasPlaying: body.wasPlaying,
+			station: body.station === true,
 			updatedAt: now,
 			expiresAt: new Date(now.getTime() + HANDOFF_TTL_MS),
 		},

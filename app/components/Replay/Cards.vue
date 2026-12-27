@@ -53,8 +53,6 @@ const cards = computed(() => data.value?.cards ?? [])
 @use "@/styles/util" as *;
 
 .replay-section {
-	margin-top: 2rem;
-
 	h2 {
 		@include fontSize(18px);
 		font-weight: 700;

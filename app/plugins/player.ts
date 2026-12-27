@@ -39,6 +39,8 @@ export default defineNuxtPlugin((nuxtApp) => {
 	const VOLUME_STORAGE_KEY = "music-v2-player-volume"
 	const HANDOFF_SYNC_INTERVAL_MS = 15_000
 	const HANDOFF_ENABLED = !import.meta.dev
+	const STATION_REFILL_THRESHOLD = 5
+	const STATION_HISTORY_LIMIT = 100
 	const DEFAULT_VOLUME = 0.5
 	const DEBUG_BEAT_ANALYSIS = false
 	const BASS_DRUM_PULSE_MULTIPLIER = 0.9
@@ -60,6 +62,11 @@ export default defineNuxtPlugin((nuxtApp) => {
 	const currentSong = ref<Track | null>(null)
 	const repeat = ref(false)
 	const repeatOnce = ref(false)
+	const stationActive = ref(false)
+	// Bumped whenever the queue is replaced, so late station responses are dropped.
+	let stationGeneration = 0
+	let stationRefill: Promise<void> | null = null
+	let stationStarting = false
 	const isPlaying = ref(false)
 	const beatEnergy = ref(0)
 	const storedVolume = ref(DEFAULT_VOLUME)
@@ -171,6 +178,7 @@ export default defineNuxtPlugin((nuxtApp) => {
 					repeat: repeat.value,
 					repeatOnce: repeatOnce.value,
 					wasPlaying: isPlaying.value,
+					station: stationActive.value,
 				},
 			})
 			handoffLastSavedAt = Date.now()
@@ -693,7 +701,7 @@ export default defineNuxtPlugin((nuxtApp) => {
 	}
 
 	if (import.meta.client && HANDOFF_ENABLED) {
-		watch([currentSong, queue, currentQueue, prevQueue, repeat, repeatOnce, isPlaying], () => {
+		watch([currentSong, queue, currentQueue, prevQueue, repeat, repeatOnce, isPlaying, stationActive], () => {
 			if (!handoffRestorePending) void savePlaybackHandoff()
 		}, { deep: true })
 			handoffSyncTimer = window.setInterval(() => {
@@ -735,6 +743,7 @@ export default defineNuxtPlugin((nuxtApp) => {
 					queue.value.length === 0 &&
 					!repeat.value &&
 					!repeatOnce.value &&
+					!stationActive.value &&
 					!shouldReviewLyrics
 				)
 					void closeFullscreen()
@@ -814,6 +823,7 @@ export default defineNuxtPlugin((nuxtApp) => {
 		repeatOnce: boolean
 		updatedAt: string
 	}) => {
+		endStation()
 		queue.value = snapshot.queue
 		currentQueue.value = snapshot.currentTrack ? [snapshot.currentTrack, ...snapshot.queue] : [...snapshot.queue]
 		repeat.value = snapshot.repeat
@@ -883,6 +893,7 @@ export default defineNuxtPlugin((nuxtApp) => {
 				repeat: boolean
 				repeatOnce: boolean
 				wasPlaying: boolean
+				station?: boolean
 			} | null>("/api/user/playback-handoff")
 			if (!handoff || currentSong.value) return
 
@@ -910,6 +921,7 @@ export default defineNuxtPlugin((nuxtApp) => {
 			prevQueue.value = restoreTracks(handoff.historyTrackIds)
 			repeat.value = handoff.repeat
 			repeatOnce.value = handoff.repeatOnce
+			stationActive.value = handoff.station === true
 			const restoredSound = await createHowl(currentTrack)
 			if (!restoredSound) return
 			if (restoredSound.state() !== "loaded") {
@@ -958,10 +970,17 @@ export default defineNuxtPlugin((nuxtApp) => {
 	}
 
 	const next = async (autoplay: boolean = true) => {
+		// Skipping faster than the station refills must not run the queue dry.
+		if (stationActive.value && !queue.value.length) {
+			const generation = stationGeneration
+			await refillStation()
+			if (generation !== stationGeneration) return
+		}
 		trackListeningProgress(false, true, true)
 		if (currentSong.value) {
 			prevQueue.value.unshift(currentSong.value)
 		}
+		if (stationActive.value) trimStationHistory()
 
 		currentSong.value = queue.value.shift() || null
 
@@ -1030,6 +1049,7 @@ export default defineNuxtPlugin((nuxtApp) => {
 
 	const clear = () => {
 		trackListeningProgress(false, true, true)
+		endStation()
 		verificationQueueTrackIds.value = []
 		queue.value = []
 		currentQueue.value = []
@@ -1100,6 +1120,71 @@ export default defineNuxtPlugin((nuxtApp) => {
 		}
 	}
 
+	// Station
+	const endStation = () => {
+		stationActive.value = false
+		stationGeneration++
+		stationRefill = null
+	}
+
+	const trimStationHistory = () => {
+		prevQueue.value.splice(STATION_HISTORY_LIMIT)
+		currentQueue.value.splice(0, Math.max(0, currentQueue.value.length - STATION_HISTORY_LIMIT))
+	}
+
+	const fetchStationTracks = (exclude: string[]) =>
+		$fetch<Track[]>("/api/user/station", { params: { exclude } })
+
+	const refillStation = () => {
+		if (stationRefill) return stationRefill
+		const generation = stationGeneration
+		// Newest last, so the server can avoid repeating the last queued artist.
+		const exclude = [
+			...prevQueue.value.slice(0, STATION_HISTORY_LIMIT).reverse(),
+			...(currentSong.value ? [currentSong.value] : []),
+			...queue.value,
+		].map((track) => track._id)
+		const request = fetchStationTracks(exclude)
+			.then((tracks) => {
+				if (generation !== stationGeneration) return
+				const queued = new Set([currentSong.value, ...queue.value].map((track) => track?._id))
+				tracks.filter((track) => !queued.has(track._id)).forEach(addToQueue)
+				trimStationHistory()
+			})
+			.catch(() => {
+				// The next queue change retries.
+			})
+			.finally(() => {
+				if (stationRefill === request) stationRefill = null
+			})
+		stationRefill = request
+		return request
+	}
+
+	if (import.meta.client) {
+		watch([stationActive, () => queue.value.length], ([active, length]) => {
+			if (active && length <= STATION_REFILL_THRESHOLD) void refillStation()
+		})
+	}
+
+	const playStation = async () => {
+		if (stationStarting) return
+		stationStarting = true
+		const generation = stationGeneration
+		try {
+			const tracks = await fetchStationTracks([])
+			// Something else was started while the station was loading.
+			if (generation !== stationGeneration) return
+			if (!tracks.length) throw new Error("No tracks available for your station")
+			clear()
+			tracks.forEach(addToQueue)
+			stationActive.value = true
+			await next()
+		} finally {
+			stationStarting = false
+		}
+	}
+
 	// Album
 	const playAlbum = async (songs: Track[]) => {
 		clear()
@@ -1118,13 +1203,15 @@ export default defineNuxtPlugin((nuxtApp) => {
 		await next()
 	}
 
-	const playAlbumAtIndex = async (songs: Track[], index: number) => {
+	const playAlbumAtIndex = async (songs: Track[], index: number, { keepStation = false } = {}) => {
+		const resumeStation = keepStation && stationActive.value
 		clear()
 		songs.forEach((song) => addToQueue(song))
 
 		for (let i = 0; i < index + 1; i++) {
 			await next(false)
 		}
+		if (resumeStation) stationActive.value = true
 
 		await play()
 	}
@@ -1173,6 +1260,7 @@ export default defineNuxtPlugin((nuxtApp) => {
 				playAlbum,
 				playShuffledAlbum,
 				playAlbumAtIndex,
+				playStation,
 				playAdminVerificationTracks,
 				updateQueuedAlbumVerification,
 				getDuration,

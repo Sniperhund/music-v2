@@ -25,3 +25,4 @@ edges:
 - Visual theme (user wants new UI to fit it): monochrome dark, transparent panels with 1px $color-border and $border-radius-standard, $color-button-hover on hover, $color-accent red used sparingly. app/pages/admin/index.vue tiles follow this. <!-- id:2840 -->
 - /new data loads through utils/albumSliderData (sessionStorage cache plus shared in-flight promise, not requestCache). layouts/default.vue preloads it at browser idle and on hover/focus of the New button. Cover images are not preloaded. <!-- id:0112 -->
 - The sidebar user menu (ui/Sidebar.vue) links to /settings; that page and its data belong to the user-settings node. <!-- id:a0fc -->
+- Home section spacing is owned by app/pages/index.vue (`h1 ~ :deep(* + *)` margin-top 2rem). Home section components should not set their own outer vertical margins. <!-- id:5500 -->
