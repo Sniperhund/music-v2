@@ -17,3 +17,4 @@ edges:
 
 - Fullscreen.vue .content-container: the track column is 500px both with and without lyrics (centred when without). Don't give the grid items `margin: auto`: it makes TrackDisplay shrink to its text and controls, rendering the cover small. <!-- id:f4fc -->
 - Player/Fullscreen/LyricsDisplay.vue fetches the current song's lyrics only while fullscreen is open; the queued Track only says whether lyrics exist and are synced. <!-- id:f196 -->
+- Hovering the player's expand icon prefetches lyrics into requestCache; LyricsDisplay reads them through loadLyrics (app/utils/lyrics.ts). Editors use fetchLyrics, which bypasses the cache so they never save over newer text. <!-- id:68b3 -->

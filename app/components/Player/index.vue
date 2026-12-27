@@ -1,5 +1,6 @@
 <script setup lang="tsx">
 import { GET_FILE } from "@/utils/file"
+import { prefetchLyrics } from "@/utils/lyrics"
 import type { DropdownMenuItem } from "~/ui/DropdownMenu.vue"
 
 const widthFixerRef = useTemplateRef("width-fixer-ref")
@@ -57,6 +58,10 @@ const durationFormatted = computed(() =>
 
 const { open: openFullscreen } = useFullscreen()
 const queueOpen = ref(false)
+
+const prefetchSongLyrics = () => {
+	if (song.value?.lyrics) void prefetchLyrics(song.value._id)
+}
 
 const menuItems = computed<DropdownMenuItem[][]>(() => [
 	...(user.value?.role === "admin" ? verificationMenuItems.value : []),
@@ -145,7 +150,11 @@ const menuItems = computed<DropdownMenuItem[][]>(() => [
 				</div>
 				<Icon name="lucide:list" @click="queueOpen = true" />
 				<PlayerParty />
-				<Icon name="lucide:expand" @click="openFullscreen()" />
+				<Icon
+					name="lucide:expand"
+					@pointerenter="prefetchSongLyrics"
+					@click="openFullscreen()"
+				/>
 			</div>
 		</template>
 	</article>

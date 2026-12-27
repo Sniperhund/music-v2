@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { fetchLyrics } from "@/utils/lyrics"
+import { loadLyrics } from "@/utils/lyrics"
 import type { Lyrics } from "@/utils/types"
 
 const { animationDuration, offset, showScrollBar } = defineProps<{
@@ -27,7 +27,7 @@ watch(
 		let stale = false
 		onWatcherCleanup(() => (stale = true))
 		try {
-			const result = await fetchLyrics(trackId)
+			const result = await loadLyrics(trackId)
 			if (!stale) lyrics.value = result
 		} catch {
 			// Tried again the next time fullscreen opens or the song changes.
