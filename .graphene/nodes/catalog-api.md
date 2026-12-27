@@ -27,3 +27,4 @@ edges:
 - server/api/user/station.get.ts sits under this node's path but belongs to the station node. <!-- id:4c32 -->
 - Album.aggregate does not cast IDs, so server/api/user/new-albums.get.ts must convert them to ObjectIds in $match; passing strings silently returns []. <!-- id:8546 -->
 - server/api/user/data/ sits under this node's path but belongs to the user-settings node. <!-- id:11ce -->
+- The track search index (server/utils/search-index.ts) already matches on lyrics.text as well as name, so lyric search exists at the query level; no match positions are requested (includeMatches is unset). <!-- id:b57f -->
