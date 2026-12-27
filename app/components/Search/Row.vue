@@ -35,6 +35,7 @@ const entryType = computed(() =>
 			: "Artist",
 )
 
+const isAdmin = useIsAdmin()
 const albumVerificationState = computed(() => getAlbumVerificationState(props.result))
 
 const albumVerificationTooltip = computed(() => formatAlbumVerificationTooltip(props.result))
@@ -67,7 +68,7 @@ const albumVerificationTooltip = computed(() => formatAlbumVerificationTooltip(p
 					{{ props.result.name }}
 				</NuxtLink>
 				<Icon
-					v-if="props.result.type === 'album' && albumVerificationState !== 'approved'"
+					v-if="isAdmin && props.result.type === 'album' && albumVerificationState !== 'approved'"
 					name="lucide:badge-check"
 					:class="['verification-icon', albumVerificationState]"
 					:aria-label="albumVerificationTooltip"

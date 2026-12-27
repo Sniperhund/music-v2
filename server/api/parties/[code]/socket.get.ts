@@ -5,6 +5,7 @@ import { Party } from "#server/models/party"
 import { getSessionModel } from "#server/models/session"
 import { Track } from "#server/models/track"
 import { getSessionTtl } from "#server/utils/auth"
+import { withoutVerification } from "#server/utils/verification-visibility"
 
 type PartySnapshot = {
 	currentTrack: unknown
@@ -20,6 +21,9 @@ type PartySnapshot = {
 const snapshots = new Map<string, PartySnapshot>()
 const roomPeers = new Map<string, Set<Peer>>()
 const pendingSnapshots = new Map<string, { signature: string; latest: Record<string, any> }>()
+
+const sendState = (peer: Peer, message: object) =>
+	peer.send(JSON.stringify(peer.context.isAdmin ? message : withoutVerification(message)))
 
 const getRoomCode = (url: string) =>
 	new URL(url).pathname.match(/\/api\/parties\/([A-F0-9]{6})\/socket$/i)?.[1]?.toUpperCase()
@@ -38,13 +42,14 @@ export default defineWebSocketHandler({
 		if (!token) return new Response("Unauthorized", { status: 401 })
 		const Session = getSessionModel(getSessionTtl(undefined)) as mongoose.Model<any>
 		const session = await Session.findOne({ token: decodeURIComponent(token) }).populate("userId", "+verified").exec()
-		const user = session?.userId as { _id: unknown; verified?: boolean } | undefined
+		const user = session?.userId as { _id: unknown; verified?: boolean; role?: string } | undefined
 		if (!session || !user?.verified) return new Response("Unauthorized", { status: 401 })
 		const party = await Party.findOne({ code, memberIds: user._id, lastActiveAt: { $gt: new Date(Date.now() - 24 * 60 * 60 * 1000) } } as any).exec()
 		if (!party) return new Response("Party not found", { status: 404 })
 		const requestContext = (request as typeof request & { context: Record<string, unknown> }).context
 		requestContext.code = code
 		requestContext.userId = String(user._id)
+		requestContext.isAdmin = user.role === "admin"
 		requestContext.isHost = String(party.hostId) === String(user._id)
 	},
 	open(peer) {
@@ -55,7 +60,7 @@ export default defineWebSocketHandler({
 		roomPeers.set(code, peers)
 		peer.send(JSON.stringify({ type: "ready", isHost: Boolean(peer.context.isHost), members: peers.size }))
 		const snapshot = snapshots.get(code)
-		if (snapshot) peer.send(JSON.stringify({ type: "state", state: snapshot }))
+		if (snapshot) sendState(peer, { type: "state", state: snapshot })
 		peer.publish(code, JSON.stringify({ type: "members", members: peers.size }))
 	},
 	async message(peer, message) {
@@ -114,7 +119,11 @@ export default defineWebSocketHandler({
 				updatedAt: new Date().toISOString(),
 			}
 			snapshots.set(code, snapshot)
-			peer.publish(code, JSON.stringify({ type: "state", sourceId: typeof payload.sourceId === "string" ? payload.sourceId.slice(0, 64) : "", state: snapshot }))
+			const update = { type: "state", sourceId: typeof payload.sourceId === "string" ? payload.sourceId.slice(0, 64) : "", state: snapshot }
+			// Sent per peer, not published, because what each may see depends on their role.
+			for (const member of roomPeers.get(code) ?? []) {
+				if (member !== peer) sendState(member, update)
+			}
 		} catch {
 			peer.close(1008, "Invalid party message")
 		}

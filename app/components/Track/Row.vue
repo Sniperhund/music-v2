@@ -27,6 +27,7 @@ const emit = defineEmits<{
 const route = useRoute()
 
 const hovering = ref(false)
+const isAdmin = useIsAdmin()
 const { playAlbum, addToFrontOfQueue, addToQueue, refreshStation } = usePlayer()
 const toast = useToast()
 const { data: playlistsData } = useApiFetch<import("@/utils/types").Playlist[]>("/user/playlists")
@@ -208,7 +209,7 @@ const artworkSrc = computed(() => {
 
 const verificationBadge = computed<"verified" | "partial" | "no-lyrics" | null>(() => {
 	const track = props.track
-	if (!track) return null
+	if (!track || !isAdmin.value) return null
 	const instrumental = track.verification?.lyrics === "instrumental"
 	if (!instrumental && !track.lyrics) return "no-lyrics"
 	const songApproved = track.verification?.song === "approved"
@@ -221,7 +222,7 @@ const verificationBadge = computed<"verified" | "partial" | "no-lyrics" | null>(
 
 const remainingVerificationIssues = computed(() => {
 	const track = props.track
-	if (!track) return []
+	if (!track || !isAdmin.value) return []
 	const issues: string[] = []
 	const songStatus = track.verification?.song ?? "undecided"
 	const lyricsStatus = track.verification?.lyrics ?? "undecided"

@@ -13,6 +13,7 @@ type AlbumProps = Omit<Omit<Album, "genre">, "artists"> & {
 
 const props = defineProps<AlbumProps>()
 
+const isAdmin = useIsAdmin()
 const verificationState = computed(() => getAlbumVerificationState(props))
 
 const verificationTooltip = computed(() =>
@@ -42,7 +43,7 @@ const prefetchAlbum = () => {
 			<div class="album-title">
 				<p>{{ props.name }}</p>
 				<Icon
-					v-if="verificationState !== 'approved'"
+					v-if="isAdmin && verificationState !== 'approved'"
 					name="lucide:badge-check"
 					:class="['verification-icon', verificationState]"
 					:aria-label="verificationTooltip"

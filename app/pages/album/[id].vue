@@ -19,6 +19,7 @@ const { data: tracksData } = await useApiFetch<Track[]>(
 	`/albums/${id.value}/tracks`,
 )
 const tracks = computed(() => tracksData.value ?? [])
+const isAdmin = useIsAdmin()
 const albumVerificationState = computed(() => albumData.value ? getAlbumVerificationState(albumData.value) : "undecided")
 const albumVerificationTooltip = computed(() => albumData.value ? formatAlbumVerificationTooltip(albumData.value) : "")
 
@@ -39,7 +40,7 @@ useHead({ title: computed(() => albumData.value ? `${albumData.value.name} - Alb
 			<div class="album-title">
 				<h1>{{ albumData.name }}</h1>
 				<Icon
-					v-if="albumVerificationState !== 'approved'"
+					v-if="isAdmin && albumVerificationState !== 'approved'"
 					name="lucide:badge-check"
 					:class="['verification-icon', albumVerificationState]"
 					:aria-label="albumVerificationTooltip"

@@ -12,6 +12,7 @@ import parseDuration from "parse-duration"
 import mongoose from "mongoose"
 import { getSessionModel } from "../models/session"
 import { getBackendRuntimeConfig } from "./backend-config"
+import { withoutVerification } from "./verification-visibility"
 
 export { REFRESH_TOKEN_TTL_MS } from "./auth-constants"
 
@@ -26,7 +27,9 @@ const INVALID_REQUEST_ORIGIN = "Invalid request origin"
 export function defineAuthenticatedEventHandler(handler: EventHandler) {
 	return defineEventHandler(async (event) => {
 		try {
-			return await handler(event)
+			const result = await handler(event)
+			const role = event.context.userRole
+			return role !== undefined && role !== "admin" ? withoutVerification(result) : result
 		} catch (error) {
 			const statusCode = (error as { statusCode?: number } | undefined)?.statusCode
 			const statusMessage = (error as { statusMessage?: string } | undefined)?.statusMessage
@@ -128,5 +131,6 @@ export async function requireAuthenticatedUser(
 	const isUnsafeMethod = !["GET", "HEAD", "OPTIONS"].includes(method)
 	if (isUnsafeMethod && !options.skipOriginCheck && auth.source === "cookie") assertCookieRequestOrigin(event)
 
+	event.context.userRole = auth.user.role ?? "user"
 	return auth.user
 }

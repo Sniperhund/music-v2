@@ -25,3 +25,4 @@ edges:
 - Sign-in rate limit is an in-memory per-IP map (5 failures per 15 min): reset on restart and not shared between instances. Session TTL (NUXT_TOKEN_EXPIRE) is baked into the Mongo TTL index the first time the Session model is compiled. <!-- id:3ab1 -->
 - User.settings (Mixed, default {}) is owned by the user-settings node; it is not select: false, so it also comes back on the user document from requireAuthenticatedUser and GET /api/user. <!-- id:72dd -->
 - User documents also carry dislikedTracks (station "Not for me", see the station node); it has no bearing on auth. <!-- id:14c2 -->
+- requireAuthenticatedUser records event.context.userRole, and defineAuthenticatedEventHandler uses it to strip admin-only review data from non-admin responses (see the verification node). <!-- id:336c -->
