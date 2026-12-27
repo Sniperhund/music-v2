@@ -4,9 +4,6 @@ import path from "node:path"
 import Ffmpeg from "fluent-ffmpeg"
 
 const jobs: Array<[string, string, string, string, string]> = [
-	["128k", "mp3", "libmp3lame", "low.mp3", "audio/mpeg"],
-	["256k", "mp3", "libmp3lame", "mid.mp3", "audio/mpeg"],
-	["96k", "mp4", "aac", "low.m4a", "audio/mp4"],
 	["192k", "mp4", "aac", "mid.m4a", "audio/mp4"],
 	["320k", "mp4", "aac", "high.m4a", "audio/mp4"],
 ]
