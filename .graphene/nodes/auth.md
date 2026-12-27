@@ -26,3 +26,4 @@ edges:
 - User.settings (Mixed, default {}) is owned by the user-settings node; it is not select: false, so it also comes back on the user document from requireAuthenticatedUser and GET /api/user. <!-- id:72dd -->
 - User documents also carry dislikedTracks (station "Not for me", see the station node); it has no bearing on auth. <!-- id:14c2 -->
 - requireAuthenticatedUser records event.context.userRole, and defineAuthenticatedEventHandler uses it to strip admin-only review data from non-admin responses (see the verification node). <!-- id:336c -->
+- POST /api/auth/signin alone does not give a usable session in a script: call GET /api/auth/session afterwards, or every request is 401, which can make access-control tests pass falsely. <!-- id:01ef -->

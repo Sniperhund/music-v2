@@ -29,3 +29,4 @@ last_commit: 8247160308d89aff94ab3e91d35ce052b6632d48
 - openapi.ts lists POST /user/rating-prompt. <!-- id:6c29 -->
 - UserActivity is indexed by (userId, type, at) and (userId, trackId) for the station and rating-prompt lookups; it never expires, so new query shapes on it need an index. <!-- id:da5f -->
 - The operations list in server/utils/openapi.ts is hand-maintained: adding or removing an API route means editing it too. <!-- id:6466 -->
+- openapi.ts entries take `admin: true` or `auth: true` and list query parameter names in `query`; GET /admin/user/listening lists only `id`, not its range and offset. <!-- id:7714 -->

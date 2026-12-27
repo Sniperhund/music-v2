@@ -60,6 +60,7 @@ const operations: ApiOperation[] = [
 	{ method: "get", path: "/user/listening", tag: "User", summary: "Get the current user's listening summary for a period", auth: true },
 	{ method: "delete", path: "/user/data", tag: "User", summary: "Delete all data about the current user except the account", auth: true, response: "EmptyObject" },
 	{ method: "get", path: "/user/albums", tag: "User", summary: "Get albums represented by saved tracks", auth: true, response: "AlbumList" },
+	{ method: "get", path: "/admin/user/listening", tag: "Admin", summary: "Get a user's listening summary for a period", admin: true, query: ["id"] },
 	{ method: "post", path: "/admin/artist", tag: "Admin", summary: "Create an artist", admin: true, body: "multipart", response: "Artist", status: 201 },
 	{ method: "patch", path: "/admin/artist", tag: "Admin", summary: "Update an artist", admin: true, query: ["id"], body: "multipart", response: "Artist" },
 	{ method: "delete", path: "/admin/artist", tag: "Admin", summary: "Delete an artist", admin: true, query: ["id", "force"], response: "EmptyObject" },

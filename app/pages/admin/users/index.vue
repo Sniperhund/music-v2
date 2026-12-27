@@ -104,6 +104,7 @@ definePageMeta({ layout: "admin", middleware: "admin" })
 		</template>
 		<template #action="{ item: user }">
 			<div class="action">
+				<Button type="link" :to="`/admin/users/${user._id}`">Listening</Button>
 				<Button @click="edit(user)">Edit</Button>
 				<Button @click="remove(user)">Delete</Button>
 			</div>
@@ -136,6 +137,7 @@ definePageMeta({ layout: "admin", middleware: "admin" })
 
 .action {
 	display: flex;
+	flex-wrap: wrap;
 	gap: 0.2rem;
 }
 </style>

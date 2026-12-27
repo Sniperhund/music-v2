@@ -39,3 +39,4 @@ edges:
 - Pages scroll inside main, so an absolutely positioned element (such as a visually hidden label) with no positioned ancestor escapes it and gives the whole window a second scrollbar. Seen with the listening chart, which now uses aria-label instead. <!-- id:7597 -->
 - ui/Tooltip.vue is a positioned label (x and y in percent of the nearest positioned ancestor); the caller owns the hover state. The listening chart uses it, and draws its hover dot as a zero-length round-capped stroke so the stretched SVG keeps it circular. <!-- id:2008 -->
 - ui/Tooltip.vue glides between positions by itself; wrap it in a <Transition> with opacity-0 from/to classes to fade it. The user wants such hover indicators animated, not popping. <!-- id:a323 -->
+- A page that needs a child route moves to a folder (pages/admin/users/index.vue beside [id].vue), so it is not treated as a parent that requires NuxtPage. <!-- id:cf0d -->

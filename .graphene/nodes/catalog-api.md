@@ -32,3 +32,4 @@ edges:
 - server/api/user/liked-tracks/ and disliked-tracks/ sit under this node's path but belong to the playback-history and station nodes. <!-- id:8896 -->
 - server/api/user/rating-prompt/ sits under this node's path but belongs to the playback-history node. <!-- id:c538 -->
 - GET /api/user/data no longer exists; listening figures come from GET /api/user/listening. GET /api/user/listening-stats has no caller in app/. <!-- id:0775 -->
+- GET /api/user/listening is a thin wrapper over server/utils/listening-summary.ts, which the admin endpoint shares; the caller passes the user ID and decides who may see it. <!-- id:1da3 -->
