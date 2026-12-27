@@ -99,6 +99,10 @@ const tiles = computed(() => {
 	]
 })
 
+const timeline = computed(
+	() => data.value?.timeline.map(({ key, listenedSeconds }) => ({ key, value: listenedSeconds })) ?? [],
+)
+
 const sources = computed(() =>
 	data.value?.habits.sources.map(({ type, count }) => ({ label: SOURCE_LABELS[type], count })) ?? [],
 )
@@ -183,7 +187,7 @@ useHead({ title })
 
 				<section class="panel">
 					<h2>Listening time per {{ range === "all" ? "month" : "day" }}</h2>
-					<ListeningChart :points="data.timeline" />
+					<LineChart :points="timeline" label="Listening time" :format="formatDuration" />
 				</section>
 
 				<div class="columns">

@@ -40,3 +40,4 @@ edges:
 - ui/Tooltip.vue is a positioned label (x and y in percent of the nearest positioned ancestor); the caller owns the hover state. The listening chart uses it, and draws its hover dot as a zero-length round-capped stroke so the stretched SVG keeps it circular. <!-- id:2008 -->
 - ui/Tooltip.vue glides between positions by itself; wrap it in a <Transition> with opacity-0 from/to classes to fade it. The user wants such hover indicators animated, not popping. <!-- id:a323 -->
 - A page that needs a child route moves to a folder (pages/admin/users/index.vue beside [id].vue), so it is not treated as a parent that requires NuxtPage. <!-- id:cf0d -->
+- ui/LineChart.vue (formerly components/Listening/Chart.vue) is the shared line graph with hover tooltip, used by the listening page and the admin dashboard. Its height is --line-chart-height (default 8rem). <!-- id:ae38 -->

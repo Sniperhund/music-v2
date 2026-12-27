@@ -1,9 +1,13 @@
 <script setup lang="ts">
-import { formatDuration } from "@/utils/duration"
+// Set --line-chart-height on a parent to change the height of the line.
+const props = defineProps<{
+	points: Array<{ key: string; value: number }>
+	// What is measured, for screen readers.
+	label: string
+	format: (value: number) => string
+}>()
 
-const props = defineProps<{ points: Array<{ key: string; listenedSeconds: number }> }>()
-
-const max = computed(() => Math.max(1, ...props.points.map((point) => point.listenedSeconds)))
+const max = computed(() => Math.max(1, ...props.points.map((point) => point.value)))
 
 // The drawing is 100 by 100 units, stretched to the chart's size.
 const step = computed(() => 100 / Math.max(1, props.points.length - 1))
@@ -11,7 +15,7 @@ const step = computed(() => 100 / Math.max(1, props.points.length - 1))
 const coordinates = computed(() =>
 	props.points.map((point, index) => ({
 		x: index * step.value,
-		y: 100 - (point.listenedSeconds / max.value) * 100,
+		y: 100 - (point.value / max.value) * 100,
 	})),
 )
 const line = computed(() => {
@@ -31,7 +35,7 @@ const active = computed(() => {
 })
 
 // Keys are the listener's own days (YYYY-MM-DD) or months (YYYY-MM).
-const label = (key: string) =>
+const shortLabel = (key: string) =>
 	new Date(key).toLocaleDateString("en", {
 		month: "short",
 		...(key.length > 7 ? { day: "numeric" } : { year: "numeric" }),
@@ -44,14 +48,13 @@ const fullLabel = (key: string) =>
 		...(key.length > 7 ? { weekday: "short", day: "numeric" } : {}),
 		timeZone: "UTC",
 	})
-const describe = (point: { key: string; listenedSeconds: number }) =>
-	`${fullLabel(point.key)}: ${formatDuration(point.listenedSeconds)}`
+const describe = (point: { key: string; value: number }) => `${fullLabel(point.key)}: ${props.format(point.value)}`
 </script>
 
 <template>
 	<figure class="chart">
 		<div class="plot" @pointerleave="hovered = null">
-			<svg viewBox="0 0 100 100" preserveAspectRatio="none" role="group" aria-label="Listening time">
+			<svg viewBox="0 0 100 100" preserveAspectRatio="none" role="group" :aria-label="props.label">
 				<polyline :points="line" vector-effect="non-scaling-stroke" />
 				<!-- A level stroke with no length draws a dot that the stretching leaves round. -->
 				<!-- Moved with a transform, which every browser can animate, unlike the path itself. -->
@@ -79,14 +82,14 @@ const describe = (point: { key: string; listenedSeconds: number }) =>
 			</svg>
 			<Transition name="hover">
 				<Tooltip v-if="active" :x="active.x" :y="active.y">
-					<strong>{{ formatDuration(active.listenedSeconds) }}</strong>
+					<strong>{{ props.format(active.value) }}</strong>
 					<div class="date">{{ fullLabel(active.key) }}</div>
 				</Tooltip>
 			</Transition>
 		</div>
 		<figcaption v-if="props.points.length">
-			<span>{{ label(props.points[0]!.key) }}</span>
-			<span>{{ label(props.points.at(-1)!.key) }}</span>
+			<span>{{ shortLabel(props.points[0]!.key) }}</span>
+			<span>{{ shortLabel(props.points.at(-1)!.key) }}</span>
 		</figcaption>
 	</figure>
 </template>
@@ -98,7 +101,7 @@ const describe = (point: { key: string; listenedSeconds: number }) =>
 .plot {
 	position: relative;
 	display: flex;
-	height: 8rem;
+	height: var(--line-chart-height, 8rem);
 	// Room for the line's thickness at the highest and lowest values.
 	padding: 1px 0;
 

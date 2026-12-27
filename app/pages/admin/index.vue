@@ -9,13 +9,23 @@ const { data: stats, error } = useApiFetch<{
 	albums: number
 	artists: number
 	verification: Record<VerificationCategory, number>
+	growth: Record<"tracks" | "albums" | "artists", Array<{ key: string; value: number }>>
 }>("/admin/stats")
 
-const totals = computed(() => [
-	{ label: "Tracks", value: stats.value?.tracks, icon: "lucide:music", to: "/admin/songs" },
-	{ label: "Albums", value: stats.value?.albums, icon: "lucide:gallery-vertical-end", to: "/admin/albums" },
-	{ label: "Artists", value: stats.value?.artists, icon: "lucide:mic-vocal", to: "/admin/artists" },
-])
+const totals = computed(() =>
+	(
+		[
+			{ key: "tracks", label: "Tracks", icon: "lucide:music", to: "/admin/songs" },
+			{ key: "albums", label: "Albums", icon: "lucide:gallery-vertical-end", to: "/admin/albums" },
+			{ key: "artists", label: "Artists", icon: "lucide:mic-vocal", to: "/admin/artists" },
+		] as const
+	).map((total) => ({
+		...total,
+		value: stats.value?.[total.key],
+		points: stats.value?.growth[total.key] ?? [],
+	})),
+)
+const formatCount = (value: number) => value.toLocaleString("en-US")
 
 const verificationLinks: {
 	key: VerificationCategory
@@ -77,6 +87,11 @@ const verificationLinks: {
 					{{ total.label }}
 				</span>
 				<span class="total-value">{{ total.value?.toLocaleString("en-US") ?? "–" }}</span>
+				<LineChart
+					:points="total.points"
+					:label="`${total.label} over time`"
+					:format="formatCount"
+				/>
 			</NuxtLink>
 		</div>
 
@@ -160,6 +175,8 @@ h2 {
 }
 
 .total {
+	--line-chart-height: 4rem;
+	min-width: 0;
 	flex: 1;
 	display: flex;
 	flex-direction: column;
