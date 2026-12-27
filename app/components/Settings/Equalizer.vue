@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { EQ_FREQUENCIES, EQ_MAX_GAIN } from "#shared/utils/equalizer"
+import { EQ_FREQUENCIES, EQ_MAX_GAIN, type EqMode } from "#shared/utils/equalizer"
 
 const { settings, loaded, error, refresh, updateSettings } = useUserSettings()
 
@@ -28,6 +28,11 @@ const setGains = (equalizerGains: number[]) => updateSettings({ equalizerEnabled
 const setGain = (index: number, gain: number) =>
 	setGains(settings.value.equalizerGains.map((current, i) => (i === index ? gain : current)))
 
+const modes: { value: EqMode; label: string }[] = [
+	{ value: "simple", label: "Simple" },
+	{ value: "advanced", label: "Advanced" },
+]
+
 const formatFrequency = (frequency: number) => (frequency < 1000 ? `${frequency}` : `${frequency / 1000}k`)
 const formatGain = (gain: number) => (gain > 0 ? `+${gain}` : `${gain}`)
 </script>
@@ -37,9 +42,26 @@ const formatGain = (gain: number) => (gain > 0 ? `+${gain}` : `${gain}`)
 		<div class="header">
 			<div>
 				<h2>Equalizer</h2>
-				<p>Shape the sound on all your devices. Double-click a slider to reset it.</p>
+				<p v-if="settings.equalizerMode === 'advanced'">
+					Drag the points or type exact values. Double-click the graph to add a band.
+				</p>
+				<p v-else>Shape the sound on all your devices. Double-click a slider to reset it.</p>
 			</div>
-			<Checkbox v-if="loaded" v-model="enabled" name="equalizer-enabled" label="Enabled" />
+			<div v-if="loaded" class="controls">
+				<div class="modes" role="group" aria-label="Equalizer mode">
+					<Button
+						v-for="mode in modes"
+						:key="mode.value"
+						class="preset"
+						:class="{ active: mode.value === settings.equalizerMode }"
+						:aria-pressed="mode.value === settings.equalizerMode"
+						@click="updateSettings({ equalizerMode: mode.value })"
+					>
+						{{ mode.label }}
+					</Button>
+				</div>
+				<Checkbox v-model="enabled" name="equalizer-enabled" label="Enabled" />
+			</div>
 		</div>
 
 		<div v-if="error && !loaded" class="message" role="alert">
@@ -47,6 +69,7 @@ const formatGain = (gain: number) => (gain > 0 ? `+${gain}` : `${gain}`)
 			<Button variant="ghost" @click="refresh()">Try again</Button>
 		</div>
 		<p v-else-if="!loaded" class="message" role="status">Loading equalizer…</p>
+		<SettingsEqualizerAdvanced v-else-if="settings.equalizerMode === 'advanced'" />
 		<template v-else>
 			<div class="presets" role="group" aria-label="Equalizer presets">
 				<Button
@@ -105,6 +128,18 @@ const formatGain = (gain: number) => (gain > 0 ? `+${gain}` : `${gain}`)
 		@include fontSize(14px);
 		opacity: 0.7;
 	}
+}
+
+.controls,
+.modes {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.5rem;
+}
+
+.controls {
+	gap: 1.25rem;
 }
 
 .presets {
