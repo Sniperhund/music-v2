@@ -31,4 +31,4 @@ edges:
 - Track responses carry lyrics {synced} or null, never the text (see project fact convention/lyrics-in-responses); search still indexes the text and strips it from results. <!-- id:6b57 -->
 - server/api/user/liked-tracks/ and disliked-tracks/ sit under this node's path but belong to the playback-history and station nodes. <!-- id:8896 -->
 - server/api/user/rating-prompt/ sits under this node's path but belongs to the playback-history node. <!-- id:c538 -->
-- GET /api/user/data returns only counts of what is stored (for Settings); listening figures come from GET /api/user/listening (see user-settings). GET /api/user/listening-stats has no caller in app/. <!-- id:3e13 -->
+- GET /api/user/data no longer exists; listening figures come from GET /api/user/listening. GET /api/user/listening-stats has no caller in app/. <!-- id:0775 -->

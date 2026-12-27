@@ -1,6 +1,6 @@
 ---
 type: subsystem
-summary: /settings (equalizer, "What we store" counts, delete all data) and /listening (period-based listening summary); GET/PATCH /api/user/settings, GET/DELETE /api/user/data, GET /api/user/listening
+summary: /settings (equalizer; "Your data": link to /listening and delete all data) and /listening (period-based listening summary); GET/PATCH /api/user/settings, DELETE /api/user/data, GET /api/user/listening
 entry_points:
   - shared/utils/settings.ts
   - app/pages/settings.vue
@@ -33,3 +33,4 @@ edges:
 - DELETE /api/user/data clears everything about the user except the account and sign-ins. Any new per-user collection or User field must be added there (and to the modal text in components/Settings/YourData.vue). <!-- id:5554 -->
 - The delete-data confirm button is ui/Button with only its colour overridden. <!-- id:9dfc -->
 - /listening was built from the proposal at https://claude.ai/artifact/1MJAFPe7mjKR6nqUkxHSmj. User chose its own page (not inside settings) and approved these forced sizes only: 8rem chart with percentage bar heights, 0.5rem share bars with percentage segments, 40x40px artist pictures. The calculation is a pure function (server/utils/listening.ts) over all the user's plays. It refreshes on tab return and on the player's countedPlays ref. <!-- id:c150 -->
+- The settings "Your data" panel shows no figures: a short statement of what is stored, a button to /listening and Delete. The user preferred that to a list of counts, so GET /api/user/data was removed (DELETE remains). <!-- id:425e -->

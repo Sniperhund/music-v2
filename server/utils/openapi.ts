@@ -57,7 +57,7 @@ const operations: ApiOperation[] = [
 	{ method: "get", path: "/user/disliked-tracks", tag: "User", summary: "Get the IDs of tracks marked not for me", auth: true },
 	{ method: "put", path: "/user/disliked-tracks", tag: "User", summary: "Mark a track not for me", auth: true, query: ["id"], response: "EmptyObject" },
 	{ method: "delete", path: "/user/disliked-tracks", tag: "User", summary: "Undo not for me", auth: true, query: ["id"], response: "EmptyObject" },
-	{ method: "get", path: "/user/data", tag: "User", summary: "Get an overview of the current user's data", auth: true },
+	{ method: "get", path: "/user/listening", tag: "User", summary: "Get the current user's listening summary for a period", auth: true },
 	{ method: "delete", path: "/user/data", tag: "User", summary: "Delete all data about the current user except the account", auth: true, response: "EmptyObject" },
 	{ method: "get", path: "/user/albums", tag: "User", summary: "Get albums represented by saved tracks", auth: true, response: "AlbumList" },
 	{ method: "post", path: "/admin/artist", tag: "Admin", summary: "Create an artist", admin: true, body: "multipart", response: "Artist", status: 201 },

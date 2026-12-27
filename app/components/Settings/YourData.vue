@@ -2,47 +2,10 @@
 import { cfetch } from "@/utils/cfetch"
 import { clearRequestCache } from "@/utils/requestCache"
 
-interface UserData {
-	playCount: number
-	skipCount: number
-	queueCount: number
-	searchCount: number
-	exposureCount: number
-	savedCount: number
-	likedCount: number
-	dislikedCount: number
-	recentAlbumCount: number
-	playlistCount: number
-}
-
-const { data, status, error, refresh } = useApiFetch<UserData>("/user/data")
 const { discardPlayback } = usePlayer()
 const toast = useToast()
 const confirmOpen = ref(false)
 const deleting = ref(false)
-
-// The numbers move while music plays, so do not show a cached visit.
-onMounted(() => {
-	clearRequestCache()
-	void refresh()
-})
-
-const stored = computed(() => {
-	const counts = data.value
-	if (!counts) return []
-	return [
-		["Plays in your listening history", counts.playCount],
-		["Skipped songs", counts.skipCount],
-		["Songs you queued", counts.queueCount],
-		["Searches", counts.searchCount],
-		["Times recommendations were shown", counts.exposureCount],
-		["Saved songs", counts.savedCount],
-		["Liked songs", counts.likedCount],
-		["\"Not for me\" songs", counts.dislikedCount],
-		["Playlists", counts.playlistCount],
-		["Recently played albums", counts.recentAlbumCount],
-	] as const
-})
 
 const deleteData = async () => {
 	if (deleting.value) return
@@ -66,24 +29,16 @@ const deleteData = async () => {
 
 <template>
 	<section class="your-data">
-		<h2>What we store</h2>
-
-		<p v-if="!data && status === 'error'" class="muted" role="alert">
-			{{ error?.data?.message ?? "Your data could not be loaded." }}
-		</p>
-		<p v-else-if="!data" class="muted" role="status">Loading…</p>
-		<dl v-else class="stored">
-			<template v-for="[label, count] in stored" :key="label">
-				<dt>{{ label }}</dt>
-				<dd>{{ count.toLocaleString("en") }}</dd>
-			</template>
-		</dl>
+		<h2>Your data</h2>
 
 		<p class="muted">
-			We also store your settings, the type of device you play on and your playback position, to make the app
-			yours. See <NuxtLink to="/listening">your listening</NuxtLink> for what you have been playing.
+			We store your listening history, skips, queueing, searches, recommendations shown to you, saved songs,
+			likes, playlists, settings, device type and playback position to make the app yours.
 		</p>
-		<Button @click="confirmOpen = true">Delete my data</Button>
+		<div class="actions">
+			<Button type="link" to="/listening">See your listening</Button>
+			<Button @click="confirmOpen = true">Delete my data</Button>
+		</div>
 
 		<Modal v-model:open="confirmOpen" :dismissible="!deleting">
 			<div class="confirm" role="dialog" aria-modal="true" aria-labelledby="delete-data-title">
@@ -125,21 +80,6 @@ const deleteData = async () => {
 	}
 }
 
-.stored {
-	display: grid;
-	grid-template-columns: auto auto;
-	gap: 0.25rem 2rem;
-
-	dd {
-		text-align: right;
-		font-variant-numeric: tabular-nums;
-	}
-}
-
-.muted a {
-	color: inherit;
-}
-
 .confirm {
 	display: flex;
 	flex-direction: column;
@@ -159,6 +99,7 @@ const deleteData = async () => {
 
 .actions {
 	display: flex;
+	flex-wrap: wrap;
 	justify-content: flex-end;
 	gap: 0.5rem;
 }
