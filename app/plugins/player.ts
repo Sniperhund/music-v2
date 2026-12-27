@@ -1153,6 +1153,15 @@ export default defineNuxtPlugin((nuxtApp) => {
 			void $fetch("/api/user/playback-handoff", { method: "DELETE" }).catch(() => {})
 	}
 
+	// Stops playback without reporting it, for when the user deletes their data.
+	const discardPlayback = async () => {
+		const pending = listen?.requests
+		listen = null
+		clear()
+		prevQueue.value = []
+		await pending
+	}
+
 	const updateQueuedAlbumVerification = (albumId: string, status: "undecided" | "approved" | "denied") => {
 		for (const track of [...queue.value, ...currentQueue.value]) {
 			if (track.album._id === albumId) track.album.verification = status
@@ -1372,6 +1381,7 @@ export default defineNuxtPlugin((nuxtApp) => {
 				playAlbumAtIndex,
 				playStation,
 				removeFromStation,
+				discardPlayback,
 				playAdminVerificationTracks,
 				updateQueuedAlbumVerification,
 				getDuration,

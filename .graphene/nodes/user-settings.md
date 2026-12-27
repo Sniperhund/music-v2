@@ -1,6 +1,6 @@
 ---
 type: subsystem
-summary: Per-user settings synced across clients (currently the equalizer): /settings page, GET/PATCH /api/user/settings, User.settings, useUserSettings
+summary: /settings page: synced per-user settings (equalizer) and the "Your data" section (overview plus delete all data); GET/PATCH /api/user/settings, GET/DELETE /api/user/data, useUserSettings
 entry_points:
   - shared/utils/settings.ts
   - app/pages/settings.vue
@@ -12,6 +12,7 @@ covers:
   - app/pages/settings.vue
   - app/composables/useUserSettings.ts
   - server/api/user/settings/
+  - server/api/user/data/
   - app/components/Settings/
   - app/utils/equalizer.ts
   - app/utils/equalizerFile.ts
@@ -24,3 +25,4 @@ edges:
 - The Equalizer (components/Settings/Equalizer.vue, ui/VerticalSlider.vue) is the first setting; the user approved its forced sizes (12rem slider height, 6px track, 14px handle). updateSettings is optimistic and debounced 400ms with module-level pending state. The player plugin consumes the same data, refetching on play because its pre-sign-in request fails. <!-- id:fe4f -->
 - The admin "Lyrics review after track" toggle stays in ui/Sidebar.vue (localStorage), not in settings. Server code cannot import from app/ via #app/ (it resolves to Nuxt internals), so shared definitions live in shared/utils/ (#shared/). <!-- id:2b4e -->
 - The EQ has two modes with separate stored curves: simple (equalizerGains, 10 sliders) and advanced (equalizerBands parametric + equalizerPresets). Definitions and validators are in shared/utils/equalizer.ts; activeEqBands picks what plays. User approved advanced-mode forced sizes: graph 16rem tall, 14px points, band inputs 100% of their grid column. Preamp is always automatic (imported Preamp lines are ignored). <!-- id:73f6 -->
+- DELETE /api/user/data clears everything about the user except the account and sign-ins. Any new per-user collection or User field must be added there (and to the modal text in components/Settings/YourData.vue). <!-- id:5554 -->

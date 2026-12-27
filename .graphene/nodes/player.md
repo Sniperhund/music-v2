@@ -23,3 +23,4 @@ edges:
 - Station mode (playStation/stationActive, see the station node) refills the queue at 5 or fewer tracks and caps prevQueue and currentQueue at 100. stationGeneration, bumped by endStation(), drops late responses after the queue is replaced. <!-- id:62f8 -->
 - Howls held in Vue refs come back as proxies: player.ts keeps the raw Howl in its Listen state and compares with toRaw(sound.value). Comparing directly silently records no plays, and typecheck does not catch it. <!-- id:190d -->
 - Play source is kept per track object in a WeakMap (from the current route when queued), and intent in pendingIntent, read when the Howl is created. Internal queueing must use enqueue(): addToQueue records a user queue action. <!-- id:eff5 -->
+- discardPlayback() stops playback without reporting the listen, used before deleting user data so the player does not write it back. <!-- id:dd3d -->

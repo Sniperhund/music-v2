@@ -7,6 +7,7 @@ useHead({ title: "Settings" })
 		<h1>Settings</h1>
 
 		<SettingsEqualizer />
+		<SettingsYourData />
 	</section>
 </template>
 

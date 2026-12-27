@@ -33,4 +33,5 @@ last_commit: 8247160308d89aff94ab3e91d35ce052b6632d48
 - The playback handoff also stores a `station` flag (optional in PUT, so older tabs still work) so station mode continues on another device. <!-- id:79c3 -->
 - components/Replay/Artwork.vue is shared with the home station card (station node) through its optional kicker/footer props and the `violet` gradient, so changes to it restyle that card too. <!-- id:9790 -->
 - PlaybackEvent holds only counted plays; everything else (skips, queue actions, saves, playlist edits, search, exposure, dislikes) is in UserActivity, so replays, stats and station weighting stay unaffected. A skip is deleted if the same sessionId later counts as a play. <!-- id:b8ac -->
-- User decided activity data never expires automatically (no TTL); it should only be removed explicitly. A clear-my-data option in settings (and telling users what is stored) is deferred until collection is proven to work. <!-- id:a8bc -->
+- The clear-my-data option in settings, earlier deferred, now exists (see user-settings); activity still has no TTL. <!-- id:50cd -->
+- User decided activity data never expires automatically (no TTL); it is only removed explicitly. <!-- id:8bae -->

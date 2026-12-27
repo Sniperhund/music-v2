@@ -26,3 +26,4 @@ edges:
 - server/api/user/settings/ sits under this node's path but belongs to the user-settings node. <!-- id:a383 -->
 - server/api/user/station.get.ts sits under this node's path but belongs to the station node. <!-- id:4c32 -->
 - Album.aggregate does not cast IDs, so server/api/user/new-albums.get.ts must convert them to ObjectIds in $match; passing strings silently returns []. <!-- id:8546 -->
+- server/api/user/data/ sits under this node's path but belongs to the user-settings node. <!-- id:11ce -->
