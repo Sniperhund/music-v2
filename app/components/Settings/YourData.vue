@@ -123,9 +123,9 @@ const deleteData = async () => {
 				<p>Your account stays and you remain signed in. This cannot be undone.</p>
 				<div class="actions">
 					<Button variant="ghost" :disabled="deleting" @click="confirmOpen = false">Cancel</Button>
-					<button type="button" class="delete" :disabled="deleting" @click="deleteData">
+					<Button class="delete" :disabled="deleting" @click="deleteData">
 						{{ deleting ? "Deleting…" : "Delete everything" }}
-					</button>
+					</Button>
 				</div>
 			</div>
 		</Modal>
@@ -176,12 +176,8 @@ const deleteData = async () => {
 	gap: 0.5rem;
 }
 
-.delete {
-	padding: 0.6rem 1rem;
-	border-radius: $border-radius-standard;
+.actions .delete {
 	background: $color-accent;
-	font-weight: 600;
-	cursor: pointer;
 
 	&:disabled {
 		cursor: wait;

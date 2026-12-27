@@ -11,6 +11,8 @@ const WEIGHTS = {
 	playlistRemove: -1,
 	queued: 1.5,
 	searchClick: 1,
+	// Answered "It's okay" when asked about a song.
+	okay: 0.5,
 	// Per disliked song, against its artists only; the song itself is never picked.
 	dislikedArtist: -1.5,
 	// Multipliers for how a play came about. Plays recorded without context count as 1.
@@ -43,7 +45,7 @@ export interface Play {
 
 export type Action = { at: Date } & (
 	| ({ type: "skip"; trackId: string } & Pick<ListenContext, "source" | "endReason">)
-	| { type: "unsave" | "playlist-add" | "playlist-remove" | "queued" | "search-click"; trackId: string }
+	| { type: "unsave" | "playlist-add" | "playlist-remove" | "queued" | "search-click" | "okay"; trackId: string }
 	// A searched artist or album.
 	| { type: "search-artists"; artistIds: string[] }
 )
@@ -77,6 +79,7 @@ const actionValue = (action: Exclude<Action, { type: "search-artists" }>) => {
 		case "playlist-remove": return WEIGHTS.playlistRemove
 		case "queued": return WEIGHTS.queued
 		case "search-click": return WEIGHTS.searchClick
+		case "okay": return WEIGHTS.okay
 	}
 }
 

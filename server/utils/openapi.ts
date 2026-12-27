@@ -50,6 +50,7 @@ const operations: ApiOperation[] = [
 	{ method: "get", path: "/user/station", tag: "User", summary: "Get the next tracks of the current user's station", auth: true, query: ["exclude"], response: "TrackList" },
 	{ method: "post", path: "/user/playback-events", tag: "User", summary: "Record or update a counted play", auth: true, body: "json" },
 	{ method: "post", path: "/user/activity", tag: "User", summary: "Record a skip, queue action, search or exposure", auth: true, body: "json" },
+	{ method: "post", path: "/user/rating-prompt", tag: "User", summary: "Whether to ask the user about the song playing", auth: true, query: ["id", "sessionId"] },
 	{ method: "get", path: "/user/liked-tracks", tag: "User", summary: "Get the IDs of liked tracks", auth: true },
 	{ method: "put", path: "/user/liked-tracks", tag: "User", summary: "Like a track", auth: true, query: ["id"], response: "EmptyObject" },
 	{ method: "delete", path: "/user/liked-tracks", tag: "User", summary: "Remove a like", auth: true, query: ["id"], response: "EmptyObject" },

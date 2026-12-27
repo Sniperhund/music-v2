@@ -34,3 +34,4 @@ edges:
 - The main content scrolls inside ui/Sidebar.vue's own overflow-y container, not the window, so an IntersectionObserver needs scrollMargin (rootMargin does not reach into it); see pages/replay/[period].vue. <!-- id:d5bf -->
 - Track.lyrics in app/utils/types.ts is {synced} or null; the text type is Lyrics, loaded through app/utils/lyrics.ts. <!-- id:4ba7 -->
 - Admin-only UI is gated with composables/useIsAdmin.ts (reads the cached GET /user), for example the album verification icon on pages/album/[id].vue. <!-- id:a629 -->
+- The user wants app/ui components (Button etc.) used instead of custom ones; AGENTS.md says so. <!-- id:f5a0 -->

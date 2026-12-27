@@ -25,3 +25,4 @@ edges:
 - No test framework: compare old and new picks by bundling both station.ts versions with esbuild (--alias #server and #shared) and sampling many batches against a throwaway mongod. <!-- id:23bf -->
 - The user wants the station to show only its next song and re-pick from new data, so it feels live. GET /user/station returns one track, so batch shares are drawn per slot by chance (rounding shares of 1 would always give familiar). <!-- id:a3a7 -->
 - "Like" and "Not for me" (useTrackFeedback, in the TrackRow and player bar ellipsis menus) are mutually exclusive, enforced by the PUT endpoints. A like is separate from Save to Library: it weighs more than a save in scoring and shares the saved slot, without adding to the library. <!-- id:7708 -->
+- A "It's okay" answer to the rating prompt (rating-okay activity) scores as a mild positive. <!-- id:5fa5 -->

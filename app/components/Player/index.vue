@@ -73,6 +73,7 @@ const menuItems = computed<DropdownMenuItem[][]>(() => [
 	<div id="width-fixer" ref="width-fixer-ref"></div>
 	<article class="player" ref="player-ref" :class="{ active: song }">
 		<Icon name="lucide:repeat-1" class="icon-preload" aria-hidden="true" />
+		<PlayerRatingPrompt />
 		<template v-if="song">
 			<div class="track">
 				<NuxtImg
@@ -195,6 +196,11 @@ const menuItems = computed<DropdownMenuItem[][]>(() => [
 
 	&.active {
 		transform: translateY(0);
+	}
+
+	// Without a song the player is slid 150% down; this keeps the prompt where the player would rest.
+	&:not(.active) :deep(.rating-prompt) {
+		bottom: 150%;
 	}
 
 	span {

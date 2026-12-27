@@ -17,7 +17,7 @@ export default defineAuthenticatedEventHandler(async (event) => {
 	if (!body || !isOneOf(CLIENT_ACTIVITY_TYPES, body.type)) return validationResponse(event, "Invalid activity")
 
 	const activity: Record<string, unknown> = { ...parseListenContext(body), userId: user._id, type: body.type }
-	if (body.type === "skip" || body.type === "queue-next" || body.type === "queue-add") {
+	if (body.type === "skip" || body.type === "queue-next" || body.type === "queue-add" || body.type === "rating-okay") {
 		if (!isId(body.trackId)) return validationResponse(event, "Invalid track id")
 		activity.trackId = body.trackId
 	}

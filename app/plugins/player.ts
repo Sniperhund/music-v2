@@ -149,6 +149,7 @@ export default defineNuxtPlugin((nuxtApp) => {
 		completed: boolean
 		ended: boolean
 		saved: boolean
+		ratingChecked: boolean
 		sending: boolean
 		lastAttemptAt: number
 		// Sends are chained, so a later state is never overtaken by an earlier one.
@@ -644,6 +645,7 @@ export default defineNuxtPlugin((nuxtApp) => {
 			completed: false,
 			ended: false,
 			saved: false,
+			ratingChecked: false,
 			sending: false,
 			lastAttemptAt: 0,
 			requests: Promise.resolve(),
@@ -696,6 +698,30 @@ export default defineNuxtPlugin((nuxtApp) => {
 		current.requests = immediately ? post() : current.requests.then(post)
 	}
 
+	// The song the user is being asked about: the previous one, while the next plays.
+	const ratingPrompt = shallowRef<Track | null>(null)
+	let endedListens = 0
+	// Seeking to the end is not hearing a song.
+	const HEARD_FULLY_SHARE = 0.9
+
+	// The server decides whether it is time to ask.
+	const maybeAskAbout = async (current: Listen) => {
+		if (current.ratingChecked || !useAuth().authenticated.value) return
+		if (current.seconds < listenDuration(current) * HEARD_FULLY_SHARE) return
+		current.ratingChecked = true
+		const endedWhenAsked = endedListens
+		try {
+			const { ask } = await $fetch<{ ask: boolean }>("/api/user/rating-prompt", {
+				method: "POST",
+				params: { id: current.track._id, sessionId: current.sessionId },
+			})
+			// Too late once another song has been left behind.
+			if (ask && endedListens === endedWhenAsked) ratingPrompt.value = current.track
+		} catch {
+			// Not being asked is no loss.
+		}
+	}
+
 	const trackListeningProgress = () => {
 		const current = listen
 		if (!current || current.sound !== toRaw(sound.value) || !current.sound.playing()) return
@@ -722,10 +748,14 @@ export default defineNuxtPlugin((nuxtApp) => {
 		const current = listen
 		if (!current || current.ended || current.sound !== toRaw(sound.value)) return
 		current.ended = true
+		// An unanswered question lasts for one song.
+		endedListens++
+		ratingPrompt.value = null
 		if (current.startedAt) accumulateListen(current)
 		if (reason === "finished") current.completed = true
 		// A repeat cut short does not undo that the track was heard to the end.
 		const endReason = current.completed ? "finished" : reason
+		if (reason === "finished") void maybeAskAbout(current)
 		if (countsAsPlay(current)) {
 			sendListen(current, endReason, immediately)
 			reported = current.requests
@@ -1423,6 +1453,7 @@ export default defineNuxtPlugin((nuxtApp) => {
 				removeFromStation,
 				refreshStation,
 				discardPlayback,
+				ratingPrompt,
 				playAdminVerificationTracks,
 				updateQueuedAlbumVerification,
 				getDuration,

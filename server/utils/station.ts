@@ -25,7 +25,7 @@ interface Candidate {
 	artists: string[]
 }
 
-const ACTIVITY_TYPES = ["skip", "unsave", "playlist-add", "playlist-remove", "queue-next", "queue-add", "search-click"]
+const ACTIVITY_TYPES = ["skip", "unsave", "playlist-add", "playlist-remove", "queue-next", "queue-add", "search-click", "rating-okay"]
 
 const addWeight = (weights: Map<string, number>, key: string, weight: number) =>
 	weights.set(key, (weights.get(key) ?? 0) + weight)
@@ -105,6 +105,7 @@ export async function pickStationTrackIds(
 		if (type === "playlist-remove" && !ownPlaylists.has(String(activity.playlistId))) return []
 		const trackId = String(type === "search-click" ? activity.resultId : activity.trackId)
 		if (type === "queue-next" || type === "queue-add") return [{ type: "queued", at, trackId }]
+		if (type === "rating-okay") return [{ type: "okay", at, trackId }]
 		return [{ type, at, trackId, source, endReason }]
 	})
 

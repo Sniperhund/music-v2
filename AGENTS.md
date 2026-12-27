@@ -34,6 +34,8 @@ Prettier is configured with tabs, `tabWidth = 4`, and no semicolons. Follow the 
 
 Prefer the current patterns in the codebase over introducing new abstractions.
 
+Reuse the components in `app/ui/` (buttons, modals, inputs, checkboxes, menus, sliders and so on) instead of writing your own, so the app looks consistent.
+
 Use `#server/` for imports from `server/` and `#app/` for imports from `app/` instead of relative paths.
 
 When making changes that force an element's width or height, always ask the user for confirmation before doing so. This applies to any element, not just images. Do not force a width or height without explicit user approval.

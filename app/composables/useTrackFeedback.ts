@@ -21,7 +21,8 @@ export const useTrackFeedback = () => {
 		lists[feedback].value = marked ? [...others, trackId] : others
 	}
 
-	const toggle = async (feedback: Feedback, trackId: string) => {
+	// `thanks` replaces the usual confirmation.
+	const toggle = async (feedback: Feedback, trackId: string, thanks?: string) => {
 		const marked = !has(feedback, trackId)
 		try {
 			await cfetch(`/user/${feedback}-tracks`, {
@@ -38,10 +39,10 @@ export const useTrackFeedback = () => {
 		if (marked) set(feedback === "liked" ? "disliked" : "liked", trackId, false)
 
 		if (feedback === "liked") {
-			toast.show(marked ? "Liked" : "Like removed", "success")
+			toast.show(thanks ?? (marked ? "Liked" : "Like removed"), "success")
 			refreshStation()
 		} else {
-			toast.show(marked ? "Won't be picked for your station" : "Can be picked for your station again", "success")
+			toast.show(thanks ?? (marked ? "Won't be picked for your station" : "Can be picked for your station again"), "success")
 			if (marked) await removeFromStation(trackId)
 			else refreshStation()
 		}
@@ -64,5 +65,5 @@ export const useTrackFeedback = () => {
 		},
 	]
 
-	return { feedbackMenuItems }
+	return { has, toggle, feedbackMenuItems }
 }

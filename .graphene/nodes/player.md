@@ -26,3 +26,4 @@ edges:
 - Station mode keeps exactly one station-chosen upcoming song (stationPick; user-queued songs stay alongside). updateStationPick waits for the last listen to be saved (`reported`) before fetching; call refreshStation() after any action that changes taste data. prevQueue and currentQueue are capped at 100; stationGeneration drops late responses. <!-- id:0a84 -->
 - Queued tracks have no lyrics text, only lyrics {synced} or null. <!-- id:9c36 -->
 - The expand icon in Player/index.vue prefetches the current song's lyrics on pointerenter (see the fullscreen node). <!-- id:8684 -->
+- PlayerRatingPrompt is rendered inside the player article; index.vue offsets it when the player is inactive (slid off screen). <!-- id:2a04 -->
