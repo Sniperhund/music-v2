@@ -36,3 +36,4 @@ last_commit: 8247160308d89aff94ab3e91d35ce052b6632d48
 - The clear-my-data option in settings, earlier deferred, now exists (see user-settings); activity still has no TTL. <!-- id:50cd -->
 - User decided activity data never expires automatically (no TTL); it is only removed explicitly. <!-- id:8bae -->
 - postActivity (app/utils/activity.ts) returns a promise that never rejects; the station waits on it, and on the listen's own request, before choosing its next song. <!-- id:eaa8 -->
+- getReplayStats (server/utils/replay.ts) returns up to 100 tracks (user asked for 100 songs per replay, was 10) but 10 artists and albums. It is also called by /user/replay (card list) and /user/data, which therefore load the 100 tracks, lyrics included, without using more than the first. <!-- id:1de0 -->

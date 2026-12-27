@@ -31,7 +31,7 @@ export async function getReplayStats(userId: unknown, window: ReplayWindow = {})
 			{ $match: match },
 			{ $group: { _id: "$trackId", playCount: { $sum: 1 }, listenedSeconds: { $sum: "$listenedSeconds" }, lastPlayedAt: { $max: "$startedAt" } } },
 			{ $sort: { listenedSeconds: -1, playCount: -1 } },
-			{ $limit: 10 },
+			{ $limit: 100 },
 			{ $lookup: { from: "tracks", localField: "_id", foreignField: "_id", as: "track" } },
 			{ $unwind: "$track" },
 			{ $lookup: { from: "artists", localField: "track.artists", foreignField: "_id", as: "artists" } },
