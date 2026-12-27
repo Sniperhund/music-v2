@@ -660,6 +660,9 @@ export default defineNuxtPlugin((nuxtApp) => {
 		if (positionDelta > 0 && positionDelta <= 2) current.seconds += positionDelta
 	}
 
+	// Goes up as each song is first counted, so open summaries can refresh.
+	const countedPlays = ref(0)
+
 	const listenDuration = (current: Listen) => current.sound.duration() || current.track.durationInSeconds
 
 	const countsAsPlay = (current: Listen) => {
@@ -686,6 +689,7 @@ export default defineNuxtPlugin((nuxtApp) => {
 			current.lastAttemptAt = Date.now()
 			return $fetch("/api/user/playback-events", { method: "POST", body, keepalive: true })
 				.then(() => {
+					if (!current.saved) countedPlays.value++
 					current.saved = true
 				})
 				.catch(() => {
@@ -1454,6 +1458,7 @@ export default defineNuxtPlugin((nuxtApp) => {
 				refreshStation,
 				discardPlayback,
 				ratingPrompt,
+				countedPlays,
 				playAdminVerificationTracks,
 				updateQueuedAlbumVerification,
 				getDuration,
