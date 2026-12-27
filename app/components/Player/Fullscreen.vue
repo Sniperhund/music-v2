@@ -221,22 +221,18 @@ nuxtApp.hook("page:finish", () => {
 	margin: 0 auto;
 
 	display: grid;
-	grid-template-columns: 1fr;
+	grid-template-columns: minmax(0, 500px);
 	gap: 110px;
 
+	justify-content: center;
 	align-items: center;
 
 	& > * {
 		max-height: 675px;
-		margin: 0 auto;
 	}
 
 	&.lyrics {
 		grid-template-columns: 500px 1fr;
-
-		& > * {
-			margin: initial;
-		}
 
 		& > :deep(.synced-lyrics-container) {
 			max-height: none;
