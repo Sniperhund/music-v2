@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { NuxtLink } from "#components"
+import { prefetchRequest } from "@/utils/requestCache"
 
 interface ArtistNameProps {
 	artists: Omit<Artist, "file">[]
@@ -9,6 +10,10 @@ interface ArtistNameProps {
 const props = withDefaults(defineProps<ArtistNameProps>(), {
 	element: NuxtLink,
 })
+
+const prefetchArtist = (id: string) => {
+	prefetchRequest(`/artists/${id}`)
+}
 
 /**
  * @param index It stops showing a suffix when the index is 0 (so length - index)
@@ -26,7 +31,11 @@ const suffix = (index: number) => {
 				:is="props.element"
 				v-bind="
 					props.element == NuxtLink
-						? { to: `/artist/${artist._id}` }
+						? {
+								to: `/artist/${artist._id}`,
+								onPointerenter: () => prefetchArtist(artist._id),
+								onFocus: () => prefetchArtist(artist._id),
+							}
 						: {}
 				"
 			>

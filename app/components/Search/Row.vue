@@ -73,14 +73,16 @@ const albumVerificationTooltip = computed(() => formatAlbumVerificationTooltip(p
 					:title="albumVerificationTooltip"
 				/>
 			</div>
-			<span class="entry-type">{{ entryType }}</span>
+			<div class="meta">
+				<span>{{ entryType }}</span>
+				<template
+					v-if="props.result.type !== 'artist' && props.result.artists?.length"
+				>
+					<span aria-hidden="true">-</span>
+					<ArtistName :artists="props.result.artists" class="artists" />
+				</template>
+			</div>
 		</div>
-		<ArtistName
-			v-if="props.result.type === 'album' && props.result.artists?.length"
-			:artists="props.result.artists"
-			class="artists"
-		/>
-		<span v-else />
 	</article>
 </template>
 
@@ -90,7 +92,7 @@ const albumVerificationTooltip = computed(() => formatAlbumVerificationTooltip(p
 
 .search-row {
 	display: grid;
-	grid-template-columns: 40px minmax(0, 1fr) minmax(0, 1fr);
+	grid-template-columns: 40px minmax(0, 1fr);
 	gap: 0.75rem;
 	align-items: center;
 	padding: 0.7rem 1rem;
@@ -189,12 +191,16 @@ const albumVerificationTooltip = computed(() => formatAlbumVerificationTooltip(p
 	}
 }
 
-.entry-type {
+.meta {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.35rem;
 	font-size: 0.8em;
 	opacity: 0.65;
-}
 
-.artists {
-	min-width: 0;
+	.artists {
+		min-width: 0;
+		opacity: 1;
+	}
 }
 </style>

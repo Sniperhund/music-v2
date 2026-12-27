@@ -14,6 +14,7 @@ interface TrackRowProps {
 	index: number
 	extendedInfo?: boolean
 	showImage?: boolean
+	showArtist?: boolean
 	queueMode?: boolean
 	showVerificationIssues?: boolean
 }
@@ -285,6 +286,11 @@ const verificationTooltip = computed(() => remainingVerificationIssues.value.joi
 		<div v-if="props.track" class="track-title">
 			<div class="track-title-content">
 				<p>{{ props.track.name }}</p>
+				<ArtistName
+					v-if="props.showArtist"
+					:artists="props.track.artists"
+					class="subtitle"
+				/>
 				<span v-if="props.showVerificationIssues && remainingVerificationIssues.length" class="verification-issues">
 					Remaining issues: {{ remainingVerificationIssues.join(" · ") }}
 				</span>
@@ -506,6 +512,11 @@ const verificationTooltip = computed(() => remainingVerificationIssues.value.joi
 	p {
 		min-width: 0;
 	}
+}
+
+.subtitle {
+	margin-top: 0.3rem;
+	font-size: 0.8em;
 }
 
 .verification-issues {

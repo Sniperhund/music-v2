@@ -136,6 +136,7 @@ useHead({ title: computed(() => query.value ? `Search: ${query.value}` : "Search
 				:track="track"
 				:index="index"
 				show-image
+				show-artist
 				@play-album-at-index="playResult(track)"
 			/>
 		</section>
