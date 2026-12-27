@@ -1,12 +1,14 @@
 ---
 type: subsystem
-summary: Personal radio: home 'Top Picks for You' card, endless station picked from listening history and saved tracks
+summary: Personal radio: home 'Top Picks for You' card, endless station scored from listening history, skips, choices and feedback
 entry_points:
   - server/utils/station.ts
+  - server/utils/station-score.ts
   - app/components/Station/Picks.vue
   - app/plugins/player.ts
 covers:
   - server/utils/station.ts
+  - server/utils/station-score.ts
   - server/api/user/station.get.ts
   - app/components/Station/
 last_commit: 7946430
@@ -18,4 +20,6 @@ edges:
 - Station mode is ended by player clear() (so every playAlbum* path) and by syncPartySnapshot. Code that replaces the queue but should stay in the station must pass playAlbumAtIndex(..., { keepStation: true }), as Queue.vue does. <!-- id:8b16 -->
 - To run server utils against the local DB outside Nitro: esbuild --bundle --platform=node --format=esm --packages=external --alias:'#server'=$PWD/server with the outfile inside the repo, then node --env-file=.env (bun fails on the mongodb driver). <!-- id:4a59 -->
 - The user wants the station card to match the Replay cards, so Station/Picks.vue renders components/Replay/Artwork.vue (kicker/footer props, `violet` gradient). They rejected a dark panel with rings, badge and play button as worse and 'too much like Claude'. <!-- id:740c -->
-- User.dislikedTracks ("Not for me" in the TrackRow and player bar ellipsis menus) is removed from station candidates after taste weighting, so it does not change artist/genre weights. <!-- id:7e4b -->
+- All taste weights live in server/utils/station-score.ts (pure functions); station.ts loads the data and fills the batch (saved, untried, familiar, genre shares). Disliked songs are removed from candidates after scoring so they can still count against their artists. <!-- id:63dd -->
+- Time-of-day, device and shuffle/repeat scoring (step 4 of the station plan) is deliberately not built: the user's plan waits for a few weeks of collected data. <!-- id:9749 -->
+- No test framework: compare old and new picks by bundling both station.ts versions with esbuild (--alias #server and #shared) and sampling many batches against a throwaway mongod. <!-- id:23bf -->

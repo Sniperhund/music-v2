@@ -1,14 +1,19 @@
 import { Album } from "#server/models/album"
 import { PlaybackEvent } from "#server/models/playback-event"
+import { Playlist } from "#server/models/playlist"
 import { Track } from "#server/models/track"
 import { User } from "#server/models/user"
+import { UserActivity } from "#server/models/user-activity"
+import { artistPenalty, ignoredMultiplier, scoreTaste, trackMultiplier, type Action, type Play } from "#server/utils/station-score"
 
 const TASTE_WINDOW_MS = 90 * 24 * 60 * 60 * 1000
 const RECENTLY_PLAYED_MS = 24 * 60 * 60 * 1000
+// How long an offered but unplayed song stays held back.
+const OFFER_WINDOW_MS = 14 * 24 * 60 * 60 * 1000
 const SAVED_SHARE = 0.15
 const FAMILIAR_SHARE = 0.6
-// A saved track counts towards its artist and genre like this much listening.
-const SAVED_TRACK_SECONDS = 600
+// Songs never played, skipped or saved.
+const UNTRIED_SHARE = 0.12
 const TOP_GENRE_COUNT = 3
 // Below this many candidates, recently queued tracks are allowed again.
 const MIN_CANDIDATES = 5
@@ -16,8 +21,11 @@ const MIN_CANDIDATES = 5
 interface Candidate {
 	id: string
 	album: string
+	genre: string
 	artists: string[]
 }
+
+const ACTIVITY_TYPES = ["skip", "unsave", "playlist-add", "playlist-remove", "queue-next", "queue-add", "search-click"]
 
 const addWeight = (weights: Map<string, number>, key: string, weight: number) =>
 	weights.set(key, (weights.get(key) ?? 0) + weight)
@@ -49,45 +57,69 @@ export async function pickStationTrackIds(
 	exclude: string[],
 	limit: number,
 ) {
-	const [user, events, tracks, albums] = await Promise.all([
+	const now = Date.now()
+	const since = new Date(now - TASTE_WINDOW_MS)
+	const [user, events, activities, offers, playedIds, skippedIds, playlistIds, tracks, albums] = await Promise.all([
 		User.findById(userId).select("savedTracks dislikedTracks").lean<{ savedTracks?: unknown[]; dislikedTracks?: unknown[] }>(),
-		PlaybackEvent.aggregate<{ _id: unknown; listenedSeconds: number; lastPlayedAt: Date }>([
-			{ $match: { userId, startedAt: { $gte: new Date(Date.now() - TASTE_WINDOW_MS) } } },
-			{ $group: { _id: "$trackId", listenedSeconds: { $sum: "$listenedSeconds" }, lastPlayedAt: { $max: "$startedAt" } } },
-		]),
-		Track.find({ "verification.song": { $ne: "denied" } }).select("album artists").lean<any[]>(),
-		Album.find({ verification: { $ne: "denied" } }).select("genre").lean<any[]>(),
+		PlaybackEvent.find({ userId, startedAt: { $gte: since } })
+			.select("trackId startedAt listenedSeconds completed source intent endReason")
+			.lean<any[]>(),
+		UserActivity.find({ userId, type: { $in: ACTIVITY_TYPES }, at: { $gte: since } }).lean<any[]>(),
+		UserActivity.find({ userId, type: "exposure", surface: "station", at: { $gte: new Date(now - OFFER_WINDOW_MS) } })
+			.select("itemIds")
+			.lean<{ itemIds?: unknown[] }[]>(),
+		PlaybackEvent.distinct("trackId", { userId }),
+		UserActivity.distinct("trackId", { userId, type: "skip" }),
+		Playlist.distinct("_id", { owner: userId }),
+		Track.find({ "verification.song": { $ne: "denied" } }).select("album artists durationInSeconds").lean<any[]>(),
+		Album.find({ verification: { $ne: "denied" } }).select("genre artists").lean<any[]>(),
 	])
 
-	const albumGenres = new Map<string, string>(albums.map((album) => [String(album._id), String(album.genre)]))
+	const albumsById = new Map(albums.map((album) => [String(album._id), album]))
 	const library = new Map<string, Candidate>()
+	const durations = new Map<string, number>()
 	for (const track of tracks) {
 		const album = String(track.album)
-		if (!albumGenres.has(album)) continue
+		if (!albumsById.has(album)) continue
 		const id = String(track._id)
-		library.set(id, { id, album, artists: (track.artists ?? []).map(String) })
+		library.set(id, { id, album, genre: String(albumsById.get(album).genre), artists: (track.artists ?? []).map(String) })
+		durations.set(id, track.durationInSeconds)
 	}
+
+	const plays: Play[] = events.map((event) => ({
+		...event,
+		trackId: String(event.trackId),
+		at: event.startedAt,
+		durationSeconds: durations.get(String(event.trackId)) || event.listenedSeconds,
+	}))
+	const ownPlaylists = new Set(playlistIds.map(String))
+	const actions = activities.flatMap((activity): Action[] => {
+		const { at, type, source, endReason } = activity
+		if (type === "search-click" && activity.resultType !== "track") {
+			const artistIds = activity.resultType === "artist"
+				? [String(activity.resultId)]
+				: (albumsById.get(String(activity.resultId))?.artists ?? []).map(String)
+			return [{ type: "search-artists", at, artistIds }]
+		}
+		// Deleting a whole playlist does not mean its songs are unwanted.
+		if (type === "playlist-remove" && !ownPlaylists.has(String(activity.playlistId))) return []
+		const trackId = String(type === "search-click" ? activity.resultId : activity.trackId)
+		if (type === "queue-next" || type === "queue-add") return [{ type: "queued", at, trackId }]
+		return [{ type, at, trackId, source, endReason }]
+	})
 
 	const savedIds = new Set((user?.savedTracks ?? []).map(String))
-	const artistWeights = new Map<string, number>()
-	const genreWeights = new Map<string, number>()
-	const addTaste = (trackId: string, seconds: number) => {
-		const track = library.get(trackId)
-		if (!track) return
-		for (const artist of track.artists) addWeight(artistWeights, artist, seconds)
-		addWeight(genreWeights, albumGenres.get(track.album)!, seconds)
-	}
-	for (const event of events) addTaste(String(event._id), event.listenedSeconds)
-	for (const id of savedIds) addTaste(id, SAVED_TRACK_SECONDS)
+	const dislikedIds = new Set((user?.dislikedTracks ?? []).map(String))
+	const taste = scoreTaste({ library, plays, actions, savedIds, dislikedIds, now })
 
-	// Removed only now, so a dislike does not change the taste weights above.
-	for (const id of user?.dislikedTracks ?? []) library.delete(String(id))
+	// Removed only now, so that dislikes can still count against their artists.
+	for (const id of dislikedIds) library.delete(id)
 
 	const excluded = new Set(exclude)
 	const recentlyPlayed = new Set(
-		events
-			.filter((event) => event.lastPlayedAt.getTime() > Date.now() - RECENTLY_PLAYED_MS)
-			.map((event) => String(event._id)),
+		[...plays, ...actions.filter((action) => action.type === "skip")]
+			.filter((entry) => entry.at.getTime() > now - RECENTLY_PLAYED_MS)
+			.map((entry) => "trackId" in entry ? entry.trackId : ""),
 	)
 	const all = [...library.values()]
 	const unqueued = all.filter((track) => !excluded.has(track.id))
@@ -96,13 +128,31 @@ export async function pickStationTrackIds(
 
 	const artistTrackCounts = new Map<string, number>()
 	for (const track of all) for (const artist of track.artists) addWeight(artistTrackCounts, artist, 1)
+
+	const tried = new Set([...playedIds.map(String), ...skippedIds.map(String), ...savedIds])
+	const triedArtists = new Set([...tried].flatMap((id) => library.get(id)?.artists ?? []))
+	const offerCounts = new Map<string, number>()
+	for (const offer of offers) for (const id of offer.itemIds ?? []) addWeight(offerCounts, String(id), 1)
+
+	// What holds a song back, whichever way it is picked.
+	const chance = (track: Candidate) =>
+		trackMultiplier(taste.tracks.get(track.id) ?? 0) *
+		Math.min(1, ...track.artists.map((artist) => artistPenalty(taste.artists.get(artist) ?? 0))) *
+		(tried.has(track.id) ? 1 : ignoredMultiplier(offerCounts.get(track.id) ?? 0))
+
 	// Divided by catalogue size so an artist with many tracks does not dominate.
-	const familiarWeight = (track: Candidate) =>
-		Math.max(0, ...track.artists.map((artist) => (artistWeights.get(artist) ?? 0) / artistTrackCounts.get(artist)!))
+	const artistAffinity = (track: Candidate) =>
+		Math.max(0, ...track.artists.map((artist) => (taste.artists.get(artist) ?? 0) / artistTrackCounts.get(artist)!))
+	const familiarWeight = (track: Candidate) => artistAffinity(track) * chance(track)
 	const topGenres = new Set(
-		[...genreWeights].sort((a, b) => b[1] - a[1]).slice(0, TOP_GENRE_COUNT).map(([genre]) => genre),
+		[...taste.genres].filter(([, score]) => score > 0).sort((a, b) => b[1] - a[1]).slice(0, TOP_GENRE_COUNT).map(([genre]) => genre),
 	)
-	const genreWeight = (track: Candidate) => genreWeights.get(albumGenres.get(track.album)!) ?? 0
+	const genreWeight = (track: Candidate) => Math.max(0, taste.genres.get(track.genre) ?? 0) * chance(track)
+	// Leans towards new artists in genres the user already likes.
+	const untriedWeight = (track: Candidate) =>
+		chance(track) *
+		(topGenres.has(track.genre) ? 2 : 1) *
+		(track.artists.some((artist) => triedArtists.has(artist)) ? 1 : 2)
 
 	const picked = new Map<string, Candidate>()
 	const take = (pool: Candidate[], count: number, weight: (track: Candidate) => number) => {
@@ -110,17 +160,17 @@ export async function pickStationTrackIds(
 		for (const track of weightedOrder(available, weight).slice(0, Math.max(0, count))) picked.set(track.id, track)
 	}
 
-	const savedCount = Math.round(limit * SAVED_SHARE)
-	take(fresh.filter((track) => savedIds.has(track.id)), savedCount, () => 1)
-	take(fresh.filter((track) => familiarWeight(track) > 0), Math.round(limit * FAMILIAR_SHARE), familiarWeight)
+	take(fresh.filter((track) => savedIds.has(track.id)), Math.round(limit * SAVED_SHARE), chance)
+	take(fresh.filter((track) => !tried.has(track.id)), Math.round(limit * UNTRIED_SHARE), untriedWeight)
+	take(fresh.filter((track) => tried.has(track.id) && familiarWeight(track) > 0), Math.round(limit * FAMILIAR_SHARE), familiarWeight)
 	take(
-		fresh.filter((track) => familiarWeight(track) === 0 && topGenres.has(albumGenres.get(track.album)!)),
+		fresh.filter((track) => familiarWeight(track) > 0 || topGenres.has(track.genre)),
 		limit - picked.size,
-		genreWeight,
+		(track) => familiarWeight(track) || genreWeight(track),
 	)
 	// Fill any shortfall: fresh tracks first, then ones played in the last day.
-	take(fresh, limit - picked.size, () => 1)
-	take(candidates, limit - picked.size, () => 1)
+	take(fresh, limit - picked.size, chance)
+	take(candidates, limit - picked.size, chance)
 
 	const previousArtists = library.get(exclude.at(-1) ?? "")?.artists ?? []
 	return spreadArtists(weightedOrder([...picked.values()], () => 1), previousArtists).map((track) => track.id)
