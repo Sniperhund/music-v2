@@ -17,7 +17,7 @@ export function isSignInRateLimited(event: H3Event) {
 
 	if (attempt.failures < maxFailures) return false
 
-	setHeader(event, "Retry-After", String(Math.ceil((attempt.resetAt - now) / 1000)))
+	setHeader(event, "Retry-After", Math.ceil((attempt.resetAt - now) / 1000))
 	return true
 }
 
