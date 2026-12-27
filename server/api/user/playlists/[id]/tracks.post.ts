@@ -5,6 +5,7 @@ import { Track } from "#server/models/track"
 import { defineAuthenticatedEventHandler, requireAuthenticatedUser } from "#server/utils/auth"
 import { parseMongoId, validationResponse } from "#server/utils/api-validation"
 import { populatePlaylistTracks } from "#server/utils/playlists"
+import { recordActivity } from "#server/utils/activity"
 
 export default defineAuthenticatedEventHandler(async (event) => {
 	const user = await requireAuthenticatedUser(event)
@@ -28,6 +29,7 @@ export default defineAuthenticatedEventHandler(async (event) => {
 	if (!(playlist.tracks as mongoose.Types.ObjectId[]).some((id) => id.toString() === parsedTrackId.value)) {
 		playlist.tracks.push(new mongoose.Types.ObjectId(parsedTrackId.value))
 		await playlist.save()
+		await recordActivity(user._id, [{ type: "playlist-add", trackId: parsedTrackId.value, playlistId: playlist._id }])
 	}
 	return await populatePlaylistTracks(playlist)
 })

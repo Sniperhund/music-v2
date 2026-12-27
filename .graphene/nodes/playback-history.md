@@ -1,6 +1,6 @@
 ---
 type: subsystem
-summary: Cross-device playback handoff, listening events, listening stats and monthly/all-time replays
+summary: Cross-device playback handoff, listening events, user activity signals (skips, queueing, search, exposure, not-for-me), listening stats and monthly/all-time replays
 entry_points:
   - server/api/user/playback-events/index.post.ts
   - server/utils/replay.ts
@@ -8,10 +8,18 @@ entry_points:
 covers:
   - server/api/user/playback-handoff/
   - server/api/user/playback-events/
+  - server/api/user/activity/
+  - server/api/user/disliked-tracks/
   - server/api/user/replay/
   - server/api/user/listening-stats/
   - server/utils/replay.ts
+  - server/utils/activity.ts
   - server/models/playback-*
+  - server/models/user-activity.ts
+  - server/models/listen-context.ts
+  - shared/utils/activity.ts
+  - app/utils/activity.ts
+  - app/composables/useDislikedTracks.ts
   - app/pages/replay/
   - app/components/Replay/
   - app/utils/replay.ts
@@ -24,3 +32,5 @@ last_commit: 8247160308d89aff94ab3e91d35ce052b6632d48
 - The Replay card title font size (app/components/Replay/Artwork.vue) is limited by "September," having to fit one line in the card's ~264px content width; above about 51px the longer month names wrap the comma onto its own line. <!-- id:3117 -->
 - The playback handoff also stores a `station` flag (optional in PUT, so older tabs still work) so station mode continues on another device. <!-- id:79c3 -->
 - components/Replay/Artwork.vue is shared with the home station card (station node) through its optional kicker/footer props and the `violet` gradient, so changes to it restyle that card too. <!-- id:9790 -->
+- PlaybackEvent holds only counted plays; everything else (skips, queue actions, saves, playlist edits, search, exposure, dislikes) is in UserActivity, so replays, stats and station weighting stay unaffected. A skip is deleted if the same sessionId later counts as a play. <!-- id:b8ac -->
+- User decided activity data never expires automatically (no TTL); it should only be removed explicitly. A clear-my-data option in settings (and telling users what is stored) is deferred until collection is proven to work. <!-- id:a8bc -->

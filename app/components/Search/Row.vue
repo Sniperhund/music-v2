@@ -18,7 +18,7 @@ interface SearchResult {
 }
 
 const props = defineProps<{ result: SearchResult; index: number }>()
-const emit = defineEmits<{ (e: "play"): void }>()
+const emit = defineEmits<{ (e: "play"): void; (e: "open"): void }>()
 
 const artworkSrc = computed(() => {
 	const file = props.result.type === "track"
@@ -62,6 +62,7 @@ const albumVerificationTooltip = computed(() => formatAlbumVerificationTooltip(p
 				<NuxtLink
 					v-else
 					:to="`/${props.result.type}/${props.result._id}`"
+					@click="emit('open')"
 				>
 					{{ props.result.name }}
 				</NuxtLink>

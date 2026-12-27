@@ -1,4 +1,4 @@
-type HttpMethod = "get" | "post" | "patch" | "delete"
+type HttpMethod = "get" | "post" | "put" | "patch" | "delete"
 
 type ApiOperation = {
 	method: HttpMethod
@@ -48,6 +48,11 @@ const operations: ApiOperation[] = [
 	{ method: "delete", path: "/user/tracks", tag: "User", summary: "Remove saved tracks", auth: true, query: ["id", "ids"], response: "EmptyObject" },
 	{ method: "get", path: "/user/tracks/contains", tag: "User", summary: "Check whether a track is saved", auth: true, query: ["id"], response: "TrackMembership" },
 	{ method: "get", path: "/user/station", tag: "User", summary: "Get the next tracks of the current user's station", auth: true, query: ["exclude"], response: "TrackList" },
+	{ method: "post", path: "/user/playback-events", tag: "User", summary: "Record or update a counted play", auth: true, body: "json" },
+	{ method: "post", path: "/user/activity", tag: "User", summary: "Record a skip, queue action, search or exposure", auth: true, body: "json" },
+	{ method: "get", path: "/user/disliked-tracks", tag: "User", summary: "Get the IDs of tracks marked not for me", auth: true },
+	{ method: "put", path: "/user/disliked-tracks", tag: "User", summary: "Mark a track not for me", auth: true, query: ["id"], response: "EmptyObject" },
+	{ method: "delete", path: "/user/disliked-tracks", tag: "User", summary: "Undo not for me", auth: true, query: ["id"], response: "EmptyObject" },
 	{ method: "get", path: "/user/albums", tag: "User", summary: "Get albums represented by saved tracks", auth: true, response: "AlbumList" },
 	{ method: "post", path: "/admin/artist", tag: "Admin", summary: "Create an artist", admin: true, body: "multipart", response: "Artist", status: 201 },
 	{ method: "patch", path: "/admin/artist", tag: "Admin", summary: "Update an artist", admin: true, query: ["id"], body: "multipart", response: "Artist" },
@@ -118,6 +123,10 @@ function operationSpec(operation: ApiOperation) {
 				? { type: "object", required: ["email", "password"], properties: { email: { type: "string", format: "email" }, password: { type: "string" }, remember: { type: "boolean", description: "Accepted for compatibility. Refresh cookies persist for 30 days." } } }
 				: operation.path === "/user/password"
 					? { type: "object", required: ["currentPassword", "newPassword"], properties: { currentPassword: { type: "string", minLength: 8 }, newPassword: { type: "string", minLength: 8 } } }
+				: operation.path === "/user/playback-events"
+					? { type: "object", required: ["sessionId", "trackId", "startedAt", "listenedSeconds"], properties: { sessionId: { type: "string" }, trackId: { type: "string" }, startedAt: { type: "string", format: "date-time" }, listenedSeconds: { type: "number" }, completed: { type: "boolean" } }, additionalProperties: true, description: "Also accepts the context fields in shared/utils/activity.ts." }
+				: operation.path === "/user/activity"
+					? { type: "object", required: ["type"], properties: { type: { type: "string" } }, additionalProperties: true, description: "Fields depend on the type; see shared/utils/activity.ts." }
 				: operation.path === "/user/settings"
 					? ref("UserSettings")
 				: operation.path === "/auth/session"
@@ -157,7 +166,7 @@ function operationSpec(operation: ApiOperation) {
 		...(operation.path === "/admin/track" && operation.method === "post"
 			? { 500: jsonResponse("Track processing failed") }
 			: {}),
-		...(operation.method === "delete" && operation.path !== "/admin/track"
+		...(operation.method === "delete" && operation.path !== "/admin/track" && operation.path !== "/user/disliked-tracks"
 			? { 409: jsonResponse("Resource has dependents", ref("DependentError")) }
 			: {}),
 	}

@@ -78,6 +78,7 @@ const submitNewPlaylist = async () => {
 const { isSaved, toggleSaved } = useTrackLibrary(() =>
 	props.queueMode ? undefined : props.track?._id,
 )
+const { isDisliked, toggleDisliked } = useDislikedTracks()
 const {
 	items: verificationMenuItems,
 	minorChangesModalOpen,
@@ -127,6 +128,13 @@ const dropdownMenuItems = computed<DropdownMenuItem[][]>(() => [
 			async onSelect() {
 				const removed = await toggleSaved()
 				if (removed && props.track) emit("removeFromLibrary", props.track)
+			},
+		},
+		{
+			label: isDisliked(props.track?._id) ? "Undo not for me" : "Not for me",
+			icon: isDisliked(props.track?._id) ? "lucide:thumbs-up" : "lucide:thumbs-down",
+			onSelect() {
+				if (props.track) void toggleDisliked(props.track._id)
 			},
 		},
 		{

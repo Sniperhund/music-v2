@@ -1,5 +1,6 @@
 <script setup lang="tsx">
 import { GET_FILE } from "@/utils/file"
+import type { DropdownMenuItem } from "~/ui/DropdownMenu.vue"
 
 const widthFixerRef = useTemplateRef("width-fixer-ref")
 const playerRef = useTemplateRef("player-ref")
@@ -20,6 +21,7 @@ onMounted(() => {
 
 const song = useSong()
 const { data: user } = useApiFetch<{ role?: string }>("/user")
+const { isDisliked, toggleDisliked } = useDislikedTracks()
 const {
 	items: verificationMenuItems,
 	minorChangesModalOpen,
@@ -55,6 +57,19 @@ const durationFormatted = computed(() =>
 
 const { open: openFullscreen } = useFullscreen()
 const queueOpen = ref(false)
+
+const menuItems = computed<DropdownMenuItem[][]>(() => [
+	...(user.value?.role === "admin" ? verificationMenuItems.value : []),
+	[
+		{
+			label: isDisliked(song.value?._id) ? "Undo not for me" : "Not for me",
+			icon: isDisliked(song.value?._id) ? "lucide:thumbs-up" : "lucide:thumbs-down",
+			onSelect() {
+				if (song.value) void toggleDisliked(song.value._id)
+			},
+		},
+	],
+])
 </script>
 
 <template>
@@ -104,15 +119,12 @@ const queueOpen = ref(false)
 				</div>
 			</div>
 			<div class="misc-btns">
-				<div
-					v-if="user?.role === 'admin'"
-					class="verification-menu-slot"
-				>
-					<DropdownMenu :items="verificationMenuItems">
+				<div class="menu-slot">
+					<DropdownMenu :items="menuItems">
 						<Icon
 							name="lucide:ellipsis"
-							class="verification-menu-trigger"
-							aria-label="Track verification actions"
+							class="menu-trigger"
+							aria-label="Track actions"
 						/>
 					</DropdownMenu>
 				</div>
@@ -253,14 +265,14 @@ const queueOpen = ref(false)
 .misc-btns {
 	justify-content: end;
 
-	.verification-menu-slot {
+	.menu-slot {
 		display: flex;
 		align-items: center;
 		justify-content: center;
 		padding-inline: 1.5rem;
 	}
 
-	.verification-menu-trigger {
+	.menu-trigger {
 		font-size: 18px;
 		display: flex;
 		justify-content: center;

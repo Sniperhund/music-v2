@@ -5,6 +5,7 @@ import {
 	requireAuthenticatedUser,
 } from "#server/utils/auth"
 import { parseMongoIds, validationResponse } from "#server/utils/api-validation"
+import { recordActivity } from "#server/utils/activity"
 
 export default defineAuthenticatedEventHandler(async (event) => {
 	const authenticatedUser = await requireAuthenticatedUser(event)
@@ -17,10 +18,14 @@ export default defineAuthenticatedEventHandler(async (event) => {
 		return { message: "User not found" }
 	}
 
+	const removedIds = (user.savedTracks as { toString(): string }[])
+		.map(String)
+		.filter((id) => parsedIds.value.includes(id))
 	user.savedTracks = user.savedTracks.filter(
 		(savedTrack: { toString(): string }) =>
 			!parsedIds.value.includes(savedTrack.toString()),
 	)
 	await user.save()
+	await recordActivity(user._id, removedIds.map((trackId) => ({ type: "unsave", trackId })))
 	return {}
 })

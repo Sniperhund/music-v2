@@ -25,3 +25,4 @@ edges:
 - Search uses in-memory Fuse indexes over all tracks/albums/artists with a 60s cache. Only the verification endpoints call invalidateSearchIndexes, so other admin edits show up in search after up to 60s. <!-- id:bd8b -->
 - server/api/user/settings/ sits under this node's path but belongs to the user-settings node. <!-- id:a383 -->
 - server/api/user/station.get.ts sits under this node's path but belongs to the station node. <!-- id:4c32 -->
+- Existing bug seen 2026-12-27: server/api/user/new-albums.get.ts passes string IDs into Album.aggregate (no Mongoose casting), so it returns [] and the home "New Albums for You" section (and its exposure record) never appears. <!-- id:67f2 -->

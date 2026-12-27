@@ -2,6 +2,8 @@ import { Howl, Howler } from "howler"
 import { shapeBeatPulse } from "~/utils/beat"
 import { applyEqualizer } from "~/utils/equalizer"
 import { activeEqBands } from "#shared/utils/settings"
+import type { ListenContext, PlaySource } from "#shared/utils/activity"
+import { deviceContext, postActivity, sourceFromPath } from "~/utils/activity"
 
 export default defineNuxtPlugin((nuxtApp) => {
 	const mediaBaseUrl = useRuntimeConfig().public.mediaBaseUrl
@@ -130,17 +132,29 @@ export default defineNuxtPlugin((nuxtApp) => {
 	let lastPositionUpdate = 0
 	let trackingTimer: number | null = null
 	let recentlyPlayedSound: Howl | null = null
-	let listeningSound: Howl | null = null
-	let listeningTrack: Track | null = null
-	let listeningSessionId: string | null = null
-	let listeningStartedAt: Date | null = null
-	let listeningLastPosition = 0
-	let listeningSeconds = 0
-	let listeningEventSaved = false
-	let listeningEventInFlight = false
-	let listeningFlushPending = false
-	let listeningLastSubmittedSeconds = 0
-	let listeningLastAttemptAt = 0
+	// One play of one Howl, reported as a counted play or, if too short, as a skip.
+	interface Listen {
+		sound: Howl
+		track: Track
+		sessionId: string
+		context: ListenContext
+		startedAt: Date | null
+		lastPosition: number
+		seconds: number
+		completed: boolean
+		ended: boolean
+		saved: boolean
+		sending: boolean
+		lastAttemptAt: number
+		// Sends are chained, so a later state is never overtaken by an earlier one.
+		requests: Promise<unknown>
+	}
+	let listen: Listen | null = null
+	// How the next Howl to be created was started.
+	let pendingIntent: ListenContext["intent"] = "direct"
+	let shuffled = false
+	const trackSources = new WeakMap<Track, PlaySource>()
+	const router = useRouter()
 	let mediaSessionSongId: string | null = null
 	let handoffSyncTimer: number | null = null
 	let handoffSaveInFlight = false
@@ -605,76 +619,132 @@ export default defineNuxtPlugin((nuxtApp) => {
 		})
 	}
 
-	const trackListeningProgress = (completed = false, flush = false, allowStopped = false) => {
-		const currentSound = sound.value
-		const currentTrack = listeningSound === currentSound ? listeningTrack : currentSong.value
-		if (!currentSound || !currentTrack || (!allowStopped && !currentSound.playing())) return
+	const setSource = (track: Track, source: PlaySource) => {
+		trackSources.set(toRaw(track), source)
+	}
+	const routeSource = () => sourceFromPath(router.currentRoute.value.path)
 
-		if (listeningSound !== currentSound) {
-			listeningSound = currentSound
-			listeningTrack = currentTrack
-			listeningSessionId = crypto.randomUUID()
-			listeningStartedAt = new Date()
-			listeningLastPosition = currentSound.seek() as number
-			listeningSeconds = 0
-			listeningEventSaved = false
-			listeningEventInFlight = false
-			listeningFlushPending = false
-			listeningLastSubmittedSeconds = 0
-			listeningLastAttemptAt = 0
-			return
+	const beginListen = (howl: Howl, track: Track) => {
+		if (!import.meta.client) return
+		listen = {
+			sound: howl,
+			track,
+			sessionId: crypto.randomUUID(),
+			context: { ...deviceContext(), source: trackSources.get(toRaw(track)), intent: pendingIntent },
+			startedAt: null,
+			lastPosition: 0,
+			seconds: 0,
+			completed: false,
+			ended: false,
+			saved: false,
+			sending: false,
+			lastAttemptAt: 0,
+			requests: Promise.resolve(),
 		}
+	}
 
-		const position = currentSound.seek() as number
-		const positionDelta = position - listeningLastPosition
-		listeningLastPosition = position
+	const accumulateListen = (current: Listen) => {
+		const position = current.sound.seek() as number
+		const positionDelta = position - current.lastPosition
+		current.lastPosition = position
 		// Ignore seeks and position jumps; only count small forward playback steps.
-		if (positionDelta > 0 && positionDelta <= 2) listeningSeconds += positionDelta
+		if (positionDelta > 0 && positionDelta <= 2) current.seconds += positionDelta
+	}
 
-		const duration = currentSound.duration()
-		const minimumListenedSeconds = Math.min(30, duration * 0.3) + 1
-		if (
-			!useAuth().authenticated.value ||
-			!duration ||
-			(!completed && listeningSeconds < minimumListenedSeconds) ||
-			(completed && listeningSeconds <= 0)
-		) return
-		if (listeningEventSaved && !flush && !completed) return
-		if (listeningEventSaved && listeningSeconds - listeningLastSubmittedSeconds < 0.5 && !completed) return
-		if (listeningEventInFlight) {
-			listeningFlushPending ||= flush || completed
+	const listenDuration = (current: Listen) => current.sound.duration() || current.track.durationInSeconds
+
+	const countsAsPlay = (current: Listen) => {
+		if (current.saved) return true
+		if (current.completed) return current.seconds > 0
+		return current.seconds >= Math.min(30, listenDuration(current) * 0.3) + 1
+	}
+
+	const sendListen = (current: Listen, endReason?: ListenContext["endReason"], immediately = false) => {
+		if (!useAuth().authenticated.value || !current.startedAt) return
+		const body = {
+			...current.context,
+			sessionId: current.sessionId,
+			trackId: current.track._id,
+			startedAt: current.startedAt.toISOString(),
+			listenedSeconds: Math.min(current.seconds, listenDuration(current)),
+			completed: current.completed,
+			endReason,
+			shuffle: shuffled,
+			repeat: repeat.value || repeatOnce.value,
+		}
+		const post = () => {
+			current.sending = true
+			current.lastAttemptAt = Date.now()
+			return $fetch("/api/user/playback-events", { method: "POST", body, keepalive: true })
+				.then(() => {
+					current.saved = true
+				})
+				.catch(() => {
+					// Listening continues if the analytics endpoint is temporarily unavailable.
+				})
+				.finally(() => {
+					current.sending = false
+				})
+		}
+		current.requests = immediately ? post() : current.requests.then(post)
+	}
+
+	const trackListeningProgress = () => {
+		const current = listen
+		if (!current || current.sound !== toRaw(sound.value) || !current.sound.playing()) return
+		if (!current.startedAt) {
+			current.startedAt = new Date()
+			current.lastPosition = current.sound.seek() as number
 			return
 		}
-		if (!flush && !completed && Date.now() - listeningLastAttemptAt < 5000) return
+		// Repeat once replays the same Howl after it ended.
+		current.ended = false
+		accumulateListen(current)
+		if (current.saved || current.sending || Date.now() - current.lastAttemptAt < 5000) return
+		if (countsAsPlay(current)) sendListen(current)
+	}
 
-		listeningEventInFlight = true
-		listeningLastAttemptAt = Date.now()
-		const sessionId = listeningSessionId
-		const submittedSeconds = Math.min(listeningSeconds, duration)
-		void $fetch("/api/user/playback-events", {
-			method: "POST",
-			body: {
-				sessionId,
-				trackId: currentTrack._id,
-				startedAt: listeningStartedAt?.toISOString(),
-				listenedSeconds: submittedSeconds,
-				completed,
-			},
-		}).then(() => {
-			if (listeningSound === currentSound) {
-				listeningEventSaved = true
-				listeningLastSubmittedSeconds = submittedSeconds
-			}
-		}).catch(() => {
-			// Listening continues if the analytics endpoint is temporarily unavailable.
-		}).finally(() => {
-			if (listeningSound === currentSound) {
-				listeningEventInFlight = false
-				if (listeningFlushPending) {
-					listeningFlushPending = false
-					trackListeningProgress(false, true, true)
-				}
-			}
+	const flushListen = () => {
+		if (!listen || listen.ended || listen.sound !== toRaw(sound.value)) return
+		accumulateListen(listen)
+		if (countsAsPlay(listen)) sendListen(listen)
+	}
+
+	// Call before stopping the Howl, which resets its position.
+	const endListen = (reason: NonNullable<ListenContext["endReason"]>, immediately = false) => {
+		const current = listen
+		if (!current || current.ended || current.sound !== toRaw(sound.value)) return
+		current.ended = true
+		if (current.startedAt) accumulateListen(current)
+		if (reason === "finished") current.completed = true
+		// A repeat cut short does not undo that the track was heard to the end.
+		const endReason = current.completed ? "finished" : reason
+		if (countsAsPlay(current)) {
+			sendListen(current, endReason, immediately)
+			return
+		}
+		// Loaded but never played, e.g. a restored queue that was replaced.
+		if (!current.startedAt && reason !== "skipped") return
+		if (current.completed || !useAuth().authenticated.value) return
+		postActivity({
+			...current.context,
+			type: "skip",
+			trackId: current.track._id,
+			sessionId: current.sessionId,
+			listenedSeconds: current.seconds,
+			endReason,
+			shuffle: shuffled,
+			repeat: repeat.value || repeatOnce.value,
+		})
+	}
+
+	if (import.meta.client) {
+		window.addEventListener("pagehide", () => {
+			const current = listen
+			if (!current?.startedAt) return
+			endListen("unfinished", true)
+			// The page can be restored from the back/forward cache and keep playing.
+			current.ended = false
 		})
 	}
 
@@ -737,7 +807,7 @@ export default defineNuxtPlugin((nuxtApp) => {
 				if (shouldReviewLyrics) {
 					fullscreenLyricsReviewTrack.value = endedTrack
 				}
-				trackListeningProgress(true, true, true)
+				endListen("finished")
 				stopBeatAnalysis("track ended")
 				if (
 					queue.value.length === 0 &&
@@ -759,7 +829,7 @@ export default defineNuxtPlugin((nuxtApp) => {
 					newSound.seek(0)
 					newSound.play()
 				} else {
-					void next()
+					void next(true, "autoplay")
 				}
 				stopTracking()
 			},
@@ -781,7 +851,7 @@ export default defineNuxtPlugin((nuxtApp) => {
 				if (handoffRestorePending) void consumePlaybackHandoff()
 			},
 			onpause: () => {
-				trackListeningProgress(false, true, true)
+				flushListen()
 				stopBeatAnalysis("paused")
 				isPlaying.value = false
 				stopTracking()
@@ -789,18 +859,19 @@ export default defineNuxtPlugin((nuxtApp) => {
 					navigator.mediaSession.playbackState = "paused"
 			},
 			onseek: () => {
-				if (listeningSound === newSound)
-					listeningLastPosition = newSound.seek() as number
+				if (listen?.sound === newSound)
+					listen.lastPosition = newSound.seek() as number
 			},
 		})
 
 		sound.value = newSound
+		beginListen(newSound, song)
 		return newSound
 	}
 
 	// Core actions
 	const play = async () => {
-		if (!currentSong.value) await next()
+		if (!currentSong.value) await next(true, "direct")
 
 		if (!sound.value && currentSong.value) {
 			await createHowl(currentSong.value)
@@ -829,6 +900,7 @@ export default defineNuxtPlugin((nuxtApp) => {
 		repeat.value = snapshot.repeat
 		repeatOnce.value = snapshot.repeatOnce
 		if (currentSong.value?._id !== snapshot.currentTrack?._id) {
+			endListen("replaced")
 			sound.value?.stop()
 			sound.value = null
 			currentSong.value = snapshot.currentTrack
@@ -838,6 +910,8 @@ export default defineNuxtPlugin((nuxtApp) => {
 				refreshPosition()
 				return
 			}
+			setSource(snapshot.currentTrack, { type: "party" })
+			pendingIntent = "autoplay"
 			const syncedSound = await createHowl(snapshot.currentTrack)
 			if (!syncedSound) return
 			if (syncedSound.state() !== "loaded") {
@@ -922,6 +996,9 @@ export default defineNuxtPlugin((nuxtApp) => {
 			repeat.value = handoff.repeat
 			repeatOnce.value = handoff.repeatOnce
 			stationActive.value = handoff.station === true
+			for (const track of tracks) setSource(track, { type: stationActive.value ? "station" : "handoff" })
+			setSource(currentTrack, { type: "handoff" })
+			pendingIntent = "autoplay"
 			const restoredSound = await createHowl(currentTrack)
 			if (!restoredSound) return
 			if (restoredSound.state() !== "loaded") {
@@ -969,14 +1046,15 @@ export default defineNuxtPlugin((nuxtApp) => {
 		}
 	}
 
-	const next = async (autoplay: boolean = true) => {
+	const next = async (autoplay: boolean = true, intent: "direct" | "next" | "autoplay" = "next") => {
 		// Skipping faster than the station refills must not run the queue dry.
 		if (stationActive.value && !queue.value.length) {
 			const generation = stationGeneration
 			await refillStation()
 			if (generation !== stationGeneration) return
 		}
-		trackListeningProgress(false, true, true)
+		endListen(intent === "next" ? "skipped" : intent === "autoplay" ? "finished" : "replaced")
+		pendingIntent = intent
 		if (currentSong.value) {
 			prevQueue.value.unshift(currentSong.value)
 		}
@@ -1011,7 +1089,7 @@ export default defineNuxtPlugin((nuxtApp) => {
 			return
 		}
 		repeatEndedTrackAfterLyricsReview = false
-		await next()
+		await next(true, "autoplay")
 		if (!currentSong.value) void closeFullscreen()
 	}
 
@@ -1023,7 +1101,8 @@ export default defineNuxtPlugin((nuxtApp) => {
 
 		const prevSong = prevQueue.value.shift()
 		if (!prevSong) return
-		trackListeningProgress(false, true, true)
+		endListen("previous")
+		pendingIntent = "previous"
 
 		if (currentSong.value) queue.value.unshift(currentSong.value)
 
@@ -1037,19 +1116,32 @@ export default defineNuxtPlugin((nuxtApp) => {
 	}
 
 	// Queue
-	const addToQueue = (song: Track) => {
+	const enqueue = (song: Track) => {
 		queue.value.push(song)
 		currentQueue.value.push(song)
 	}
 
+	const recordQueued = (song: Track, type: "queue-next" | "queue-add") => {
+		const source = routeSource()
+		setSource(song, source)
+		if (useAuth().authenticated.value) postActivity({ type, trackId: song._id, source })
+	}
+
+	const addToQueue = (song: Track) => {
+		recordQueued(song, "queue-add")
+		enqueue(song)
+	}
+
 	const addToFrontOfQueue = (song: Track) => {
+		recordQueued(song, "queue-next")
 		queue.value.unshift(song)
 		currentQueue.value.unshift(song)
 	}
 
 	const clear = () => {
-		trackListeningProgress(false, true, true)
+		endListen("replaced")
 		endStation()
+		shuffled = false
 		verificationQueueTrackIds.value = []
 		queue.value = []
 		currentQueue.value = []
@@ -1112,6 +1204,7 @@ export default defineNuxtPlugin((nuxtApp) => {
 	}
 
 	const shuffle = () => {
+		shuffled = true
 		for (let i = queue.value.length - 1; i > 0; i--) {
 			const j = Math.floor(Math.random() * (i + 1))
 			const current = queue.value[i]!
@@ -1148,7 +1241,10 @@ export default defineNuxtPlugin((nuxtApp) => {
 			.then((tracks) => {
 				if (generation !== stationGeneration) return
 				const queued = new Set([currentSong.value, ...queue.value].map((track) => track?._id))
-				tracks.filter((track) => !queued.has(track._id)).forEach(addToQueue)
+				for (const track of tracks.filter((track) => !queued.has(track._id))) {
+					setSource(track, { type: "station" })
+					enqueue(track)
+				}
 				trimStationHistory()
 			})
 			.catch(() => {
@@ -1177,39 +1273,54 @@ export default defineNuxtPlugin((nuxtApp) => {
 			if (generation !== stationGeneration) return
 			if (!tracks.length) throw new Error("No tracks available for your station")
 			clear()
-			tracks.forEach(addToQueue)
+			for (const track of tracks) {
+				setSource(track, { type: "station" })
+				enqueue(track)
+			}
 			stationActive.value = true
-			await next()
+			await next(true, "direct")
 		} finally {
 			stationStarting = false
 		}
 	}
 
+	// Takes a track marked "not for me" out of a playing station.
+	const removeFromStation = async (trackId: string) => {
+		if (!stationActive.value) return
+		queue.value = queue.value.filter((track) => track._id !== trackId)
+		currentQueue.value = currentQueue.value.filter((track) => track._id !== trackId)
+		if (currentSong.value?._id === trackId) await next()
+	}
+
 	// Album
-	const playAlbum = async (songs: Track[]) => {
+	const replaceQueue = (songs: Track[], source: PlaySource | null = routeSource()) => {
 		clear()
+		for (const song of songs) {
+			if (source) setSource(song, source)
+			enqueue(song)
+		}
+	}
 
-		songs.forEach((song) => addToQueue(song))
+	const playAlbum = async (songs: Track[]) => {
+		replaceQueue(songs)
 
-		await next()
+		await next(true, "direct")
 	}
 
 	const playShuffledAlbum = async (songs: Track[]) => {
-		clear()
-
-		songs.forEach((song) => addToQueue(song))
+		replaceQueue(songs)
 		shuffle()
 
-		await next()
+		await next(true, "direct")
 	}
 
+	// keepStation marks a jump within the queue, so the tracks also keep their sources.
 	const playAlbumAtIndex = async (songs: Track[], index: number, { keepStation = false } = {}) => {
 		const resumeStation = keepStation && stationActive.value
-		clear()
-		songs.forEach((song) => addToQueue(song))
+		replaceQueue(songs, keepStation ? null : routeSource())
 
 		for (let i = 0; i < index + 1; i++) {
-			await next(false)
+			await next(false, "direct")
 		}
 		if (resumeStation) stationActive.value = true
 
@@ -1220,10 +1331,9 @@ export default defineNuxtPlugin((nuxtApp) => {
 		const startIndex = songs.findIndex((track) => track._id === trackId)
 		if (startIndex < 0) return
 		const reviewTracks = songs.slice(startIndex)
-		clear()
+		replaceQueue(reviewTracks)
 		verificationQueueTrackIds.value = reviewTracks.map((track) => track._id)
-		reviewTracks.forEach((track) => addToQueue(track))
-		await next(false)
+		await next(false, "direct")
 		await play()
 	}
 
@@ -1261,6 +1371,7 @@ export default defineNuxtPlugin((nuxtApp) => {
 				playShuffledAlbum,
 				playAlbumAtIndex,
 				playStation,
+				removeFromStation,
 				playAdminVerificationTracks,
 				updateQueuedAlbumVerification,
 				getDuration,

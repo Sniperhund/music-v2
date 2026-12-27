@@ -1,9 +1,15 @@
 <script setup lang="ts">
 import type { Album } from "@/utils/types"
 import { GET_FILE } from "@/utils/file"
+import { postActivity } from "@/utils/activity"
 
 const { data: albumsData } = await useApiFetch<Album[]>("/user/new-albums")
 const albums = computed(() => albumsData.value ?? [])
+
+onMounted(() => {
+	if (!albums.value.length) return
+	postActivity({ type: "exposure", surface: "home-new-albums", itemIds: albums.value.map((album) => album._id) })
+})
 </script>
 
 <template>

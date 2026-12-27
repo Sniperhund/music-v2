@@ -23,6 +23,8 @@ const userSchema = new Schema(
 		// Keys and defaults live in app/utils/settings.ts.
 		settings: { type: Schema.Types.Mixed, default: () => ({}) },
 		savedTracks: [{ type: Schema.Types.ObjectId, ref: "Track" }],
+		// "Not for me": never picked for the station.
+		dislikedTracks: [{ type: Schema.Types.ObjectId, ref: "Track" }],
 		recentlyPlayedAlbums: [{ type: Schema.Types.ObjectId, ref: "Album" }],
 	},
 	{ timestamps: true },

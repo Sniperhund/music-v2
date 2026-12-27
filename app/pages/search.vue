@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { Track } from "@/utils/types"
+import { postActivity } from "@/utils/activity"
 
 interface SearchResult {
 	type: "track" | "album" | "artist"
@@ -81,6 +82,48 @@ watch(currentSong, (track) => {
 const playResult = (result: SearchResult | Track) => {
 	if ("album" in result && result.album) playAlbum([result as Track])
 }
+// A search counts as missed when the user moves on from it without picking a result.
+let search: { query: string; resultCount: number; clicked: boolean } | null = null
+
+const recordMiss = () => {
+	if (search && !search.clicked) {
+		postActivity({ type: "search-miss", query: search.query, resultCount: search.resultCount })
+	}
+	search = null
+}
+
+const trackSearch = () => {
+	const current = debouncedQuery.value
+	if (!current) return recordMiss()
+	if (status.value !== "success") return
+	// Typing further or deleting characters refines the same search.
+	const refined = search && (current.startsWith(search.query) || search.query.startsWith(current))
+	if (!refined) recordMiss()
+	const clicked = search?.query === current && search.clicked
+	search = { query: current, resultCount: results.value.length, clicked }
+}
+
+onMounted(() => {
+	watch([debouncedQuery, status, results], trackSearch, { immediate: true })
+})
+onBeforeUnmount(recordMiss)
+
+const selectResult = (result: SearchResult) => {
+	if (!search) return
+	search.clicked = true
+	postActivity({
+		type: "search-click",
+		query: search.query,
+		resultCount: search.resultCount,
+		resultType: result.type,
+		resultId: result._id,
+	})
+}
+
+const playSearchResult = (result: SearchResult) => {
+	selectResult(result)
+	playResult(result)
+}
 useHead({ title: computed(() => query.value ? `Search: ${query.value}` : "Search") })
 </script>
 
@@ -120,7 +163,8 @@ useHead({ title: computed(() => query.value ? `Search: ${query.value}` : "Search
 				<SearchRow
 					:result="result"
 					:index="index"
-					@play="playResult(result)"
+					@play="playSearchResult(result)"
+					@open="selectResult(result)"
 				/>
 			</template>
 		</section>

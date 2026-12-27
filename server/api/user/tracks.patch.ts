@@ -3,6 +3,7 @@ import mongoose, { type ObjectId } from "mongoose"
 import { User } from "#server/models/user"
 import { defineAuthenticatedEventHandler, requireAuthenticatedUser } from "#server/utils/auth"
 import { parseMongoId, validationResponse } from "#server/utils/api-validation"
+import { recordActivity } from "#server/utils/activity"
 
 export default defineAuthenticatedEventHandler(async (event) => {
 	const authenticatedUser = await requireAuthenticatedUser(event)
@@ -22,5 +23,6 @@ export default defineAuthenticatedEventHandler(async (event) => {
 
 	user.savedTracks.push(new mongoose.Types.ObjectId(parsedId.value))
 	await user.save()
+	await recordActivity(user._id, [{ type: "save", trackId: parsedId.value }])
 	return {}
 })

@@ -1,5 +1,6 @@
 import mongoose, { Schema, type Model } from "mongoose"
 import "./track"
+import { listenContextFields } from "./listen-context"
 
 const playbackEventSchema = new Schema({
 	userId: { type: Schema.Types.ObjectId, ref: "User", required: true },
@@ -8,6 +9,7 @@ const playbackEventSchema = new Schema({
 	startedAt: { type: Date, required: true },
 	listenedSeconds: { type: Number, required: true, min: 0 },
 	completed: { type: Boolean, required: true, default: false },
+	...listenContextFields,
 })
 
 playbackEventSchema.index({ userId: 1, startedAt: -1 })

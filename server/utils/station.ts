@@ -50,7 +50,7 @@ export async function pickStationTrackIds(
 	limit: number,
 ) {
 	const [user, events, tracks, albums] = await Promise.all([
-		User.findById(userId).select("savedTracks").lean<{ savedTracks?: unknown[] }>(),
+		User.findById(userId).select("savedTracks dislikedTracks").lean<{ savedTracks?: unknown[]; dislikedTracks?: unknown[] }>(),
 		PlaybackEvent.aggregate<{ _id: unknown; listenedSeconds: number; lastPlayedAt: Date }>([
 			{ $match: { userId, startedAt: { $gte: new Date(Date.now() - TASTE_WINDOW_MS) } } },
 			{ $group: { _id: "$trackId", listenedSeconds: { $sum: "$listenedSeconds" }, lastPlayedAt: { $max: "$startedAt" } } },
@@ -79,6 +79,9 @@ export async function pickStationTrackIds(
 	}
 	for (const event of events) addTaste(String(event._id), event.listenedSeconds)
 	for (const id of savedIds) addTaste(id, SAVED_TRACK_SECONDS)
+
+	// Removed only now, so a dislike does not change the taste weights above.
+	for (const id of user?.dislikedTracks ?? []) library.delete(String(id))
 
 	const excluded = new Set(exclude)
 	const recentlyPlayed = new Set(

@@ -24,3 +24,4 @@ edges:
 
 - Track has verification.song and verification.lyrics (also approved-with-changes and instrumental); Album has its own verification. Only synced lyrics can be approved. Editing lyrics resets lyrics status; editing a denied song resets it to undecided. <!-- id:0c51 -->
 - Queue filters live in buildVerificationQuery (server/utils/verified-tracks.ts), shared by the paginated queue endpoints and countVerificationTracks, which GET /api/admin/stats uses for the dashboard counts. <!-- id:e7e9 -->
+- The player bar ellipsis menu is shown to everyone (for "Not for me"); only its verification items are admin-only. <!-- id:d564 -->

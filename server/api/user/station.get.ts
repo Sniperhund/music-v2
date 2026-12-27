@@ -3,6 +3,7 @@ import { Track } from "#server/models/track"
 import { defineAuthenticatedEventHandler, requireAuthenticatedUser } from "#server/utils/auth"
 import { parseMongoIds, validationResponse } from "#server/utils/api-validation"
 import { pickStationTrackIds } from "#server/utils/station"
+import { recordActivity } from "#server/utils/activity"
 
 const STATION_BATCH_SIZE = 25
 
@@ -13,6 +14,7 @@ export default defineAuthenticatedEventHandler(async (event) => {
 	if ("error" in parsedExclude) return validationResponse(event, parsedExclude.error)
 
 	const ids = await pickStationTrackIds(user._id, parsedExclude.value, STATION_BATCH_SIZE)
+	if (ids.length) await recordActivity(user._id, [{ type: "exposure", surface: "station", itemIds: ids }])
 	const tracks = await Track.find({ _id: { $in: ids } })
 		.populate({
 			path: "album",

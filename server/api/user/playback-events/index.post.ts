@@ -2,6 +2,8 @@ import mongoose from "mongoose"
 import { readBody } from "h3"
 import { PlaybackEvent } from "#server/models/playback-event"
 import { Track } from "#server/models/track"
+import { UserActivity } from "#server/models/user-activity"
+import { parseListenContext } from "#server/utils/activity"
 import { defineAuthenticatedEventHandler, requireAuthenticatedUser } from "#server/utils/auth"
 import { validationResponse } from "#server/utils/api-validation"
 
@@ -39,6 +41,12 @@ export default defineAuthenticatedEventHandler(async (event) => {
 		return validationResponse(event, "Playback event does not meet the listening threshold")
 	}
 
+	// Where and how the play started is fixed; how it ended is only known later.
+	const { endReason, shuffle, repeat, ...startContext } = parseListenContext(body)
+	const latest: Record<string, unknown> = {}
+	if (endReason) latest.endReason = endReason
+	if (shuffle !== undefined) latest.shuffle = shuffle
+	if (repeat !== undefined) latest.repeat = repeat
 	const update: Record<string, unknown> = {
 		$max: { listenedSeconds },
 		$setOnInsert: {
@@ -46,14 +54,20 @@ export default defineAuthenticatedEventHandler(async (event) => {
 			sessionId: body.sessionId,
 			trackId: track._id,
 			startedAt: new Date(body.startedAt),
+			...startContext,
 		},
 	}
-	if (body.completed === true) update.$set = { completed: true }
-	else update.$setOnInsert = { ...update.$setOnInsert as Record<string, unknown>, completed: false }
+	if (body.completed === true) update.$set = { ...latest, completed: true }
+	else {
+		if (Object.keys(latest).length) update.$set = latest
+		update.$setOnInsert = { ...update.$setOnInsert as Record<string, unknown>, completed: false }
+	}
 	await PlaybackEvent.updateOne(
 		{ userId: user._id, sessionId: body.sessionId, trackId: track._id },
 		update,
 		{ upsert: true },
 	)
+	// A play first recorded as a skip has now counted.
+	await UserActivity.deleteOne({ userId: user._id, sessionId: body.sessionId, type: "skip" })
 	return { saved: true }
 })
