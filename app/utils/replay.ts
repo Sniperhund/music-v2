@@ -1,4 +1,4 @@
-export type ReplayGradient = "gold" | "pink" | "orange" | "green" | "blue"
+export type ReplayGradient = "gold" | "pink" | "orange" | "green" | "blue" | "violet"
 
 const replayGradients: ReplayGradient[] = ["gold", "pink", "orange", "green", "blue"]
 

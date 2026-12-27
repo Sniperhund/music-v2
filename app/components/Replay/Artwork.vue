@@ -7,6 +7,8 @@ const props = defineProps<{
 	topArtists: string[]
 	gradient: ReplayGradient
 	animate?: boolean
+	kicker?: string
+	footer?: string
 }>()
 
 const displayTitle = computed(() =>
@@ -24,10 +26,10 @@ const displayTitle = computed(() =>
 			{ animated: animate },
 		]"
 	>
-		<span class="card-kicker">Replay</span>
+		<span class="card-kicker">{{ kicker ?? "Replay" }}</span>
 		<strong class="card-title">{{ displayTitle }}</strong>
 		<span v-if="animate" class="card-artists">
-			{{ topArtists.join(", ") || "Your listening highlights" }}
+			{{ footer ?? (topArtists.join(", ") || "Your listening highlights") }}
 		</span>
 	</div>
 </template>
@@ -115,6 +117,15 @@ const displayTitle = computed(() =>
 		#13cbb9 0%,
 		#51d77e 52%,
 		#f7a91c 100%
+	);
+}
+
+.gradient-violet {
+	background-image: linear-gradient(
+		145deg,
+		#ff8a3d 0%,
+		#f4294f 48%,
+		#7b3fe4 100%
 	);
 }
 
