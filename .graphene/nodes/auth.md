@@ -15,7 +15,7 @@ covers:
   - app/composables/useAuth.ts
   - app/middleware/
   - app/pages/auth*
-last_commit: 8247160308d89aff94ab3e91d35ce052b6632d48
+last_commit: 48358f3
 edges:
   - to: server-core type: depends_on reason: sessions and users are Mongoose models
 ---
