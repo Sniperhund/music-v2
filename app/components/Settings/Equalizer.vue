@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { EQ_FREQUENCIES, EQ_MAX_GAIN } from "#shared/utils/settings"
+import { EQ_FREQUENCIES, EQ_MAX_GAIN } from "#shared/utils/equalizer"
 
 const { settings, loaded, error, refresh, updateSettings } = useUserSettings()
 

@@ -1,6 +1,7 @@
 import { Howl, Howler } from "howler"
 import { shapeBeatPulse } from "~/utils/beat"
 import { applyEqualizer } from "~/utils/equalizer"
+import { activeEqBands } from "#shared/utils/settings"
 
 export default defineNuxtPlugin((nuxtApp) => {
 	const mediaBaseUrl = useRuntimeConfig().public.mediaBaseUrl
@@ -50,7 +51,7 @@ export default defineNuxtPlugin((nuxtApp) => {
 	const updateEqualizer = () => {
 		if (!import.meta.client) return
 		const mediaElement = (sound.value as HowlWithMediaNode | null)?._sounds?.[0]?._node
-		applyEqualizer(mediaElement, userSettings.value.equalizerEnabled, userSettings.value.equalizerGains)
+		applyEqualizer(mediaElement, userSettings.value.equalizerEnabled, activeEqBands(userSettings.value))
 	}
 	watch(userSettings, updateEqualizer)
 	const queue = ref<Track[]>([])
