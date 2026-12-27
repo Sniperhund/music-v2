@@ -1,9 +1,8 @@
-import { Album } from "#server/models/album"
 import { PlaybackEvent } from "#server/models/playback-event"
 import { Playlist } from "#server/models/playlist"
-import { Track } from "#server/models/track"
 import { User } from "#server/models/user"
 import { UserActivity } from "#server/models/user-activity"
+import { getStationCatalogue, type CatalogueTrack as Candidate } from "#server/utils/station-catalogue"
 import { artistPenalty, ignoredMultiplier, scoreTaste, trackMultiplier, type Action, type Play } from "#server/utils/station-score"
 
 const TASTE_WINDOW_MS = 90 * 24 * 60 * 60 * 1000
@@ -17,13 +16,6 @@ const UNTRIED_SHARE = 0.12
 const TOP_GENRE_COUNT = 3
 // Below this many candidates, recently queued tracks are allowed again.
 const MIN_CANDIDATES = 5
-
-interface Candidate {
-	id: string
-	album: string
-	genre: string
-	artists: string[]
-}
 
 const ACTIVITY_TYPES = ["skip", "unsave", "playlist-add", "playlist-remove", "queue-next", "queue-add", "search-click", "rating-okay"]
 
@@ -59,7 +51,7 @@ export async function pickStationTrackIds(
 ) {
 	const now = Date.now()
 	const since = new Date(now - TASTE_WINDOW_MS)
-	const [user, events, activities, offers, playedIds, skippedIds, playlistIds, tracks, albums] = await Promise.all([
+	const [user, events, activities, offers, playedIds, skippedIds, playlistIds, catalogue] = await Promise.all([
 		User.findById(userId).select("savedTracks likedTracks dislikedTracks").lean<{ savedTracks?: unknown[]; likedTracks?: unknown[]; dislikedTracks?: unknown[] }>(),
 		PlaybackEvent.find({ userId, startedAt: { $gte: since } })
 			.select("trackId startedAt listenedSeconds completed source intent endReason")
@@ -71,26 +63,17 @@ export async function pickStationTrackIds(
 		PlaybackEvent.distinct("trackId", { userId }),
 		UserActivity.distinct("trackId", { userId, type: "skip" }),
 		Playlist.distinct("_id", { owner: userId }),
-		Track.find({ "verification.song": { $ne: "denied" } }).select("album artists durationInSeconds").lean<any[]>(),
-		Album.find({ verification: { $ne: "denied" } }).select("genre artists").lean<any[]>(),
+		getStationCatalogue(),
 	])
 
-	const albumsById = new Map(albums.map((album) => [String(album._id), album]))
-	const library = new Map<string, Candidate>()
-	const durations = new Map<string, number>()
-	for (const track of tracks) {
-		const album = String(track.album)
-		if (!albumsById.has(album)) continue
-		const id = String(track._id)
-		library.set(id, { id, album, genre: String(albumsById.get(album).genre), artists: (track.artists ?? []).map(String) })
-		durations.set(id, track.durationInSeconds)
-	}
+	// A copy, as disliked songs are removed below.
+	const library = new Map(catalogue.tracks)
 
 	const plays: Play[] = events.map((event) => ({
 		...event,
 		trackId: String(event.trackId),
 		at: event.startedAt,
-		durationSeconds: durations.get(String(event.trackId)) || event.listenedSeconds,
+		durationSeconds: library.get(String(event.trackId))?.durationInSeconds || event.listenedSeconds,
 	}))
 	const ownPlaylists = new Set(playlistIds.map(String))
 	const actions = activities.flatMap((activity): Action[] => {
@@ -98,7 +81,7 @@ export async function pickStationTrackIds(
 		if (type === "search-click" && activity.resultType !== "track") {
 			const artistIds = activity.resultType === "artist"
 				? [String(activity.resultId)]
-				: (albumsById.get(String(activity.resultId))?.artists ?? []).map(String)
+				: catalogue.albumArtists.get(String(activity.resultId)) ?? []
 			return [{ type: "search-artists", at, artistIds }]
 		}
 		// Deleting a whole playlist does not mean its songs are unwanted.

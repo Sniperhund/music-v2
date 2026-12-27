@@ -4,6 +4,7 @@ import { Artist } from "../../models/artist"
 import { Track } from "../../models/track"
 import { defineAuthenticatedEventHandler, requireAuthenticatedUser } from "../../utils/auth"
 import { parseMongoId, validationResponse } from "../../utils/api-validation"
+import { invalidateStationCatalogue } from "../../utils/station-catalogue"
 import { tryDeleteObject, tryDeleteObjectPrefix } from "../../utils/object-storage"
 
 async function findDependents(model: typeof Track | typeof Album, field: string, value: unknown) {
@@ -45,6 +46,7 @@ export default defineAuthenticatedEventHandler(async (event) => {
 	}
 
 	await Artist.findByIdAndDelete(parsedId.value)
+	invalidateStationCatalogue()
 	await tryDeleteObject(event, artist.file)
 	return {}
 })

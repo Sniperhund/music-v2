@@ -4,6 +4,7 @@ import { Genre } from "../../models/genre"
 import { Track } from "../../models/track"
 import { defineAuthenticatedEventHandler, requireAuthenticatedUser } from "../../utils/auth"
 import { parseMongoId } from "../../utils/api-validation"
+import { invalidateStationCatalogue } from "../../utils/station-catalogue"
 import { tryDeleteObject, tryDeleteObjectPrefix } from "../../utils/object-storage"
 
 export default defineAuthenticatedEventHandler(async (event) => {
@@ -47,5 +48,6 @@ export default defineAuthenticatedEventHandler(async (event) => {
 	}
 
 	await Genre.findByIdAndDelete(parsedId.value)
+	invalidateStationCatalogue()
 	return {}
 })

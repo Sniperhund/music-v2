@@ -5,6 +5,7 @@ import { prepareAudioUpload } from "../../utils/audio-files"
 import { putObjects, tryDeleteObjectPrefix } from "../../utils/object-storage"
 import { defineAuthenticatedEventHandler, requireAuthenticatedUser } from "../../utils/auth"
 import { parseMongoId, validationResponse } from "../../utils/api-validation"
+import { invalidateStationCatalogue } from "../../utils/station-catalogue"
 import { Track } from "../../models/track"
 
 export default defineAuthenticatedEventHandler(async (event) => {
@@ -82,6 +83,7 @@ export default defineAuthenticatedEventHandler(async (event) => {
 		if (replacementDirectory) await tryDeleteObjectPrefix(event, `${replacementDirectory}/`)
 		throw error
 	}
+	invalidateStationCatalogue()
 	if (previousDirectory) await tryDeleteObjectPrefix(event, `${previousDirectory}/`)
 	return track
 })

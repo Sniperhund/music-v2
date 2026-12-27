@@ -4,6 +4,7 @@ import { Track } from "../../models/track"
 import { defineAuthenticatedEventHandler, requireAuthenticatedUser } from "../../utils/auth"
 import { parseMongoId, validationResponse } from "../../utils/api-validation"
 import { invalidateSearchIndexes } from "../../utils/search-index"
+import { invalidateStationCatalogue } from "../../utils/station-catalogue"
 
 const verificationStatuses = ["approved", "denied"] as const
 const lyricsStatuses = [...verificationStatuses, "approved-with-changes", "instrumental"] as const
@@ -73,5 +74,6 @@ export default defineAuthenticatedEventHandler(async (event) => {
 	}
 	await Promise.all(saves)
 	invalidateSearchIndexes()
+	invalidateStationCatalogue()
 	return { trackId: track._id, albumId: album?._id, saved: true }
 })

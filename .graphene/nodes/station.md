@@ -9,6 +9,7 @@ entry_points:
 covers:
   - server/utils/station.ts
   - server/utils/station-score.ts
+  - server/utils/station-catalogue.ts
   - server/api/user/station.get.ts
   - app/components/Station/
 last_commit: 7946430
@@ -26,3 +27,5 @@ edges:
 - The user wants the station to show only its next song and re-pick from new data, so it feels live. GET /user/station returns one track, so batch shares are drawn per slot by chance (rounding shares of 1 would always give familiar). <!-- id:a3a7 -->
 - "Like" and "Not for me" (useTrackFeedback, in the TrackRow and player bar ellipsis menus) are mutually exclusive, enforced by the PUT endpoints. A like is separate from Save to Library: it weighs more than a save in scoring and shares the saved slot, without adding to the library. <!-- id:7708 -->
 - A "It's okay" answer to the rating prompt (rating-okay activity) scores as a mild positive. <!-- id:5fa5 -->
+- utils/station-catalogue.ts caches playable tracks for 60s; any endpoint that deletes, moves or re-verifies tracks or albums must call invalidateStationCatalogue(). The cached maps are shared, so station.ts copies before removing disliked songs. <!-- id:e177 -->
+- Benchmark 2026-12-27 (20k tracks, 36k plays, 22k activities): a pick took about 340ms before the catalogue cache and 200ms after; rating-prompt activity lookups went from 86ms to 1ms with the new indexes. The rest of the pick time has not been profiled. <!-- id:e48a -->

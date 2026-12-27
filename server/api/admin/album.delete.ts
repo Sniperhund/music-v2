@@ -3,6 +3,7 @@ import { Album } from "../../models/album"
 import { Track } from "../../models/track"
 import { defineAuthenticatedEventHandler, requireAuthenticatedUser } from "../../utils/auth"
 import { parseMongoId, validationResponse } from "../../utils/api-validation"
+import { invalidateStationCatalogue } from "../../utils/station-catalogue"
 import { tryDeleteObject, tryDeleteObjectPrefix } from "../../utils/object-storage"
 
 export default defineAuthenticatedEventHandler(async (event) => {
@@ -29,6 +30,7 @@ export default defineAuthenticatedEventHandler(async (event) => {
 	}
 
 	await Album.findByIdAndDelete(parsedId.value)
+	invalidateStationCatalogue()
 	await tryDeleteObject(event, album.file)
 	return {}
 })

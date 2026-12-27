@@ -30,3 +30,4 @@ edges:
 - The player bar ellipsis menu is shown to everyone (for "Not for me"); only its verification items are admin-only. <!-- id:d564 -->
 - The client tells whether a track has lyrics from lyrics being non-null; the server returns null for blank text. <!-- id:5efc -->
 - User's decision: only admins see verification data. defineAuthenticatedEventHandler strips `verification` and the album *TrackCount keys from responses when requireAuthenticatedUser recorded a non-admin role (server/utils/verification-visibility.ts, matched by key name, so a new review field needs adding there). The party socket bypasses that wrapper and strips per peer. Client badges must be gated with useIsAdmin(), since missing data otherwise reads as "not approved". <!-- id:47e6 -->
+- Verification decisions clear both the search index and the station catalogue cache. <!-- id:9544 -->
