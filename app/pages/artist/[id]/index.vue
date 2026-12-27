@@ -6,12 +6,15 @@ const id = computed(() => route.params.id)
 
 const { data: artistData } = await useApiFetch<Album>(`/artists/${id.value}`)
 
-const { data: albumsData } = await useApiFetch<Album[]>(
+// Not awaited, so the page shows before the albums and tracks arrive
+const { data: albumsData } = useApiFetch<Album[]>(
 	`/artists/${id.value}/albums`,
+	{ lazy: true },
 )
 
-const { data: tracksData } = await useApiFetch<Track[]>(
+const { data: tracksData } = useApiFetch<Track[]>(
 	`/artists/${id.value}/tracks`,
+	{ lazy: true },
 )
 const tracks = computed(() => tracksData.value ?? [])
 
@@ -57,11 +60,13 @@ useHead({ title: computed(() => artistData.value ? `${artistData.value.name} - A
 			<div class="buttons">
 				<Button
 					icon-name="lucide:play"
+					:disabled="!tracks.length"
 					@click="() => playAlbum(tracks)"
 					>Play</Button
 				>
 				<Button
 					icon-name="lucide:shuffle"
+					:disabled="!tracks.length"
 					@click="() => playShuffledAlbum(tracks)"
 					>Shuffle</Button
 				>
