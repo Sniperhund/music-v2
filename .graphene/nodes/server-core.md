@@ -27,3 +27,4 @@ last_commit: 8247160308d89aff94ab3e91d35ce052b6632d48
 - The Track schema has a toJSON transform that replaces lyrics text with {synced} or null; document.lyrics on the server still holds the text. <!-- id:cd19 -->
 - User.likedTracks and User.dislikedTracks are kept mutually exclusive by their PUT endpoints, not by the schema. <!-- id:cc86 -->
 - openapi.ts lists POST /user/rating-prompt. <!-- id:6c29 -->
+- UserActivity is indexed by (userId, type, at) and (userId, trackId) for the station and rating-prompt lookups; it never expires, so new query shapes on it need an index. <!-- id:da5f -->

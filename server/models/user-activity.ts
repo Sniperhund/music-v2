@@ -26,6 +26,8 @@ const userActivitySchema = new Schema({
 
 userActivitySchema.index({ userId: 1, at: -1 })
 userActivitySchema.index({ userId: 1, sessionId: 1 })
+userActivitySchema.index({ userId: 1, type: 1, at: -1 })
+userActivitySchema.index({ userId: 1, trackId: 1 })
 
 export const UserActivity =
 	(mongoose.models.UserActivity as Model<any> | undefined) ??
