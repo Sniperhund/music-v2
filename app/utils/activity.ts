@@ -1,8 +1,17 @@
 import type { ListenContext, PlaySource } from "#shared/utils/activity"
 
+// Smart TVs and streaming sticks name themselves in the user agent.
+const TV_USER_AGENT = /\bTV\b|SmartTV|GoogleTV|AppleTV|HbbTV|Tizen|Web0S|NetCast|VIDAA|BRAVIA|CrKey|\bAFT[A-Z]/i
+
+const deviceType = (userAgent: string): ListenContext["device"] => {
+	// Checked first, as some TV browsers also call themselves mobile.
+	if (TV_USER_AGENT.test(userAgent)) return "tv"
+	return /Mobi/i.test(userAgent) ? "phone" : "desktop"
+}
+
 export const deviceContext = (): ListenContext => ({
 	utcOffsetMinutes: -new Date().getTimezoneOffset(),
-	device: /Mobi/i.test(navigator.userAgent) ? "phone" : "desktop",
+	device: deviceType(navigator.userAgent),
 })
 
 /** Records activity in the background; a failure never interrupts the user. */

@@ -40,6 +40,11 @@ const SOURCE_LABELS: Record<ListeningHabits["sources"][number]["type"], string> 
 	party: "Parties",
 	other: "Elsewhere",
 }
+const DEVICE_LABELS: Record<ListeningHabits["devices"][number]["type"], string> = {
+	phone: "Phone",
+	desktop: "Desktop",
+	tv: "TV",
+}
 const TASTE_LABELS = { like: "Liked", dislike: "Not for me", save: "Saved" }
 
 const range = ref<ListeningRange>("30d")
@@ -107,7 +112,7 @@ const sources = computed(() =>
 	data.value?.habits.sources.map(({ type, count }) => ({ label: SOURCE_LABELS[type], count })) ?? [],
 )
 const devices = computed(() =>
-	data.value?.habits.devices.map(({ type, count }) => ({ label: type === "phone" ? "Phone" : "Desktop", count })) ?? [],
+	data.value?.habits.devices.map(({ type, count }) => ({ label: DEVICE_LABELS[type], count })) ?? [],
 )
 const endings = computed(() => [
 	{ label: "Finished", count: data.value?.habits.finished ?? 0 },
@@ -225,7 +230,7 @@ useHead({ title })
 					<p v-if="listenerType" class="muted">{{ props.userId ? "They are" : "You are" }} {{ listenerType }}.</p>
 					<div class="habits">
 						<ListeningShares title="Where plays start" :items="sources" :note="covered(sources)" />
-						<ListeningShares title="Phone or desktop" :items="devices" :note="covered(devices)" />
+						<ListeningShares title="Devices" :items="devices" :note="covered(devices)" />
 						<ListeningShares title="Finished or skipped" :items="endings" />
 					</div>
 				</section>

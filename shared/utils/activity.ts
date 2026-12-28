@@ -1,7 +1,7 @@
 export const SOURCE_TYPES = ["album", "artist", "playlist", "library", "search", "replay", "recently-played", "station", "handoff", "party", "other"] as const
 export const PLAY_INTENTS = ["direct", "next", "previous", "autoplay"] as const
 export const END_REASONS = ["finished", "skipped", "previous", "replaced", "unfinished"] as const
-export const DEVICE_TYPES = ["phone", "desktop"] as const
+export const DEVICE_TYPES = ["phone", "desktop", "tv"] as const
 export const EXPOSURE_SURFACES = ["station", "home-new-albums"] as const
 // Activity types the client may post. The others are written by the endpoints that make the change.
 export const CLIENT_ACTIVITY_TYPES = ["skip", "queue-next", "queue-add", "search-click", "search-miss", "exposure", "rating-okay"] as const
