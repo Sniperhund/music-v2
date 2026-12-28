@@ -116,6 +116,20 @@
 			</div>
 
 			<div class="category">
+				<p>Evaluation</p>
+
+				<Button
+					full
+					variant="ghost"
+					to="/admin/listening-test"
+					type="link"
+					icon-name="lucide:ear"
+				>
+					Listening Test
+				</Button>
+			</div>
+
+			<div class="category">
 				<p>Exit</p>
 
 				<Button
