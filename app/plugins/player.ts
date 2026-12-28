@@ -2,7 +2,7 @@ import { Howl, Howler } from "howler"
 import { shapeBeatPulse } from "~/utils/beat"
 import { applyEqualizer } from "~/utils/equalizer"
 import { activeEqBands } from "#shared/utils/settings"
-import type { ListenContext, PlaySource } from "#shared/utils/activity"
+import { HEARD_FULLY_SHARE, type ListenContext, type PlaySource } from "#shared/utils/activity"
 import { deviceContext, postActivity, sourceFromPath } from "~/utils/activity"
 
 export default defineNuxtPlugin((nuxtApp) => {
@@ -705,9 +705,6 @@ export default defineNuxtPlugin((nuxtApp) => {
 	// The song the user is being asked about: the previous one, while the next plays.
 	const ratingPrompt = shallowRef<Track | null>(null)
 	let endedListens = 0
-	// Seeking to the end is not hearing a song.
-	const HEARD_FULLY_SHARE = 0.9
-
 	// The server decides whether it is time to ask.
 	const maybeAskAbout = async (current: Listen) => {
 		if (current.ratingChecked || !useAuth().authenticated.value) return
@@ -756,7 +753,8 @@ export default defineNuxtPlugin((nuxtApp) => {
 		endedListens++
 		ratingPrompt.value = null
 		if (current.startedAt) accumulateListen(current)
-		if (reason === "finished") current.completed = true
+		// Seeking to the end is not hearing a song.
+		if (reason === "finished" && current.seconds >= listenDuration(current) * HEARD_FULLY_SHARE) current.completed = true
 		// A repeat cut short does not undo that the track was heard to the end.
 		const endReason = current.completed ? "finished" : reason
 		if (reason === "finished") void maybeAskAbout(current)
@@ -767,7 +765,8 @@ export default defineNuxtPlugin((nuxtApp) => {
 		}
 		// Loaded but never played, e.g. a restored queue that was replaced.
 		if (!current.startedAt && reason !== "skipped") return
-		if (current.completed || !useAuth().authenticated.value) return
+		// Reaching the end is never a skip, however little was heard.
+		if (current.completed || reason === "finished" || !useAuth().authenticated.value) return
 		reported = postActivity({
 			...current.context,
 			type: "skip",

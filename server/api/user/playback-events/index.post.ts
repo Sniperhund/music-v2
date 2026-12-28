@@ -6,6 +6,7 @@ import { UserActivity } from "#server/models/user-activity"
 import { parseListenContext } from "#server/utils/activity"
 import { defineAuthenticatedEventHandler, requireAuthenticatedUser } from "#server/utils/auth"
 import { validationResponse } from "#server/utils/api-validation"
+import { HEARD_FULLY_SHARE } from "#shared/utils/activity"
 
 export default defineAuthenticatedEventHandler(async (event) => {
 	const user = await requireAuthenticatedUser(event)
@@ -37,9 +38,12 @@ export default defineAuthenticatedEventHandler(async (event) => {
 		sessionId: body.sessionId,
 		trackId: track._id,
 	})
-	if (!existingEvent && !body.completed && listenedSeconds < minimumListenedSeconds) {
+	if (!existingEvent && listenedSeconds < minimumListenedSeconds) {
 		return validationResponse(event, "Playback event does not meet the listening threshold")
 	}
+
+	// Reaching the end is not enough: the client may have sought there.
+	const completed = body.completed === true && listenedSeconds >= track.durationInSeconds * HEARD_FULLY_SHARE
 
 	// Where and how the play started is fixed; how it ended is only known later.
 	const { endReason, shuffle, repeat, ...startContext } = parseListenContext(body)
@@ -57,7 +61,7 @@ export default defineAuthenticatedEventHandler(async (event) => {
 			...startContext,
 		},
 	}
-	if (body.completed === true) update.$set = { ...latest, completed: true }
+	if (completed) update.$set = { ...latest, completed: true }
 	else {
 		if (Object.keys(latest).length) update.$set = latest
 		update.$setOnInsert = { ...update.$setOnInsert as Record<string, unknown>, completed: false }

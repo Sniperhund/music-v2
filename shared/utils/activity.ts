@@ -7,6 +7,8 @@ export const EXPOSURE_SURFACES = ["station", "home-new-albums"] as const
 export const CLIENT_ACTIVITY_TYPES = ["skip", "queue-next", "queue-add", "search-click", "search-miss", "exposure", "rating-okay"] as const
 export const SERVER_ACTIVITY_TYPES = ["save", "unsave", "playlist-add", "playlist-remove", "dislike", "undislike", "like", "unlike", "rating-asked"] as const
 export const SEARCH_RESULT_TYPES = ["track", "album", "artist"] as const
+// Less than this share heard is not a finished listen, e.g. after seeking to the end.
+export const HEARD_FULLY_SHARE = 0.9
 
 export interface PlaySource {
 	type: (typeof SOURCE_TYPES)[number]
