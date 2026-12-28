@@ -1,3 +1,4 @@
+import { ListeningRating } from "#server/models/listening-rating"
 import { Party } from "#server/models/party"
 import { PlaybackEvent } from "#server/models/playback-event"
 import { PlaybackHandoff } from "#server/models/playback-handoff"
@@ -12,6 +13,7 @@ export async function deleteUserData(userId: unknown) {
 		UserActivity.deleteMany({ userId }),
 		PlaybackHandoff.deleteMany({ userId }),
 		Recommendation.deleteMany({ userId }),
+		ListeningRating.deleteMany({ userId }),
 		Playlist.deleteMany({ owner: userId }),
 		Party.deleteMany({ hostId: userId }),
 		Party.updateMany({ memberIds: userId }, { $pull: { memberIds: userId } }),
