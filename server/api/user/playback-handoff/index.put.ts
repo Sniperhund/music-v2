@@ -4,6 +4,7 @@ import { PlaybackHandoff } from "#server/models/playback-handoff"
 import { Track } from "#server/models/track"
 import { defineAuthenticatedEventHandler, requireAuthenticatedUser } from "#server/utils/auth"
 import { validationResponse } from "#server/utils/api-validation"
+import { parseHandoffListen, parseHandoffPick } from "#server/utils/handoff"
 
 const HANDOFF_TTL_MS = 5 * 60 * 1000
 
@@ -33,6 +34,8 @@ export default defineAuthenticatedEventHandler(async (event) => {
 			repeatOnce: body.repeatOnce,
 			wasPlaying: body.wasPlaying,
 			station: body.station === true,
+			listen: parseHandoffListen(body.listen),
+			pick: parseHandoffPick(body.pick),
 			updatedAt: now,
 			expiresAt: new Date(now.getTime() + HANDOFF_TTL_MS),
 		},

@@ -11,6 +11,10 @@ const playbackHandoffSchema = new Schema({
 	repeatOnce: { type: Boolean, required: true },
 	wasPlaying: { type: Boolean, required: true },
 	station: { type: Boolean, default: false },
+	// The current song's listen, so another device continues it instead of starting a second one.
+	listen: { type: Schema.Types.Mixed },
+	// The station's upcoming song, so its outcome is still recorded.
+	pick: { type: Schema.Types.Mixed },
 	expiresAt: { type: Date, required: true, index: { expires: 0 } },
 	updatedAt: { type: Date, required: true },
 })

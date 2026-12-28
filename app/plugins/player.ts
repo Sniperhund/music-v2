@@ -158,6 +158,15 @@ export default defineNuxtPlugin((nuxtApp) => {
 		requests: Promise<unknown>
 	}
 	let listen: Listen | null = null
+	type HandedOverListen = Pick<ListenContext, "source" | "intent"> & {
+		sessionId: string
+		trackId: string
+		seconds: number
+		startedAt: string
+		recommendationId?: string
+	}
+	// A listen begun on another device, waiting for its Howl.
+	let handedOverListen: HandedOverListen | null = null
 	// How the next Howl to be created was started.
 	let pendingIntent: ListenContext["intent"] = "direct"
 	// Settles once the last listen that ended has been saved.
@@ -205,6 +214,19 @@ export default defineNuxtPlugin((nuxtApp) => {
 					repeatOnce: repeatOnce.value,
 					wasPlaying: isPlaying.value,
 					station: stationActive.value,
+					listen: listen?.startedAt && !listen.ended && listen.track._id === currentSong.value._id
+						? {
+								...listen.context,
+								sessionId: listen.sessionId,
+								trackId: listen.track._id,
+								seconds: listen.seconds,
+								startedAt: listen.startedAt.toISOString(),
+								recommendationId: listen.recommendationId,
+							}
+						: undefined,
+					pick: stationPick.value && recommendations.has(toRaw(stationPick.value))
+						? { trackId: stationPick.value._id, recommendationId: recommendations.get(toRaw(stationPick.value)) }
+						: undefined,
 				},
 			})
 			handoffLastSavedAt = Date.now()
@@ -638,17 +660,23 @@ export default defineNuxtPlugin((nuxtApp) => {
 
 	const beginListen = (howl: Howl, track: Track) => {
 		if (!import.meta.client) return
-		const recommendationId = recommendations.get(toRaw(track))
+		const resumed = handedOverListen?.trackId === track._id ? handedOverListen : null
+		handedOverListen = null
+		const recommendationId = resumed?.recommendationId ?? recommendations.get(toRaw(track))
 		recommendations.delete(toRaw(track))
 		listen = {
 			sound: howl,
 			track,
-			sessionId: crypto.randomUUID(),
+			sessionId: resumed?.sessionId ?? crypto.randomUUID(),
 			recommendationId,
-			context: { ...deviceContext(), source: trackSources.get(toRaw(track)), intent: pendingIntent },
-			startedAt: null,
+			context: {
+				...deviceContext(),
+				source: resumed?.source ?? trackSources.get(toRaw(track)),
+				intent: resumed ? resumed.intent : pendingIntent,
+			},
+			startedAt: resumed ? new Date(resumed.startedAt) : null,
 			lastPosition: 0,
-			seconds: 0,
+			seconds: resumed?.seconds ?? 0,
 			completed: false,
 			ended: false,
 			saved: false,
@@ -1023,6 +1051,8 @@ export default defineNuxtPlugin((nuxtApp) => {
 				repeatOnce: boolean
 				wasPlaying: boolean
 				station?: boolean
+				listen?: HandedOverListen | null
+				pick?: { trackId: string; recommendationId: string } | null
 			} | null>("/api/user/playback-handoff")
 			if (!handoff || currentSong.value) return
 
@@ -1054,6 +1084,9 @@ export default defineNuxtPlugin((nuxtApp) => {
 			for (const track of tracks) setSource(track, { type: stationActive.value ? "station" : "handoff" })
 			setSource(currentTrack, { type: "handoff" })
 			if (stationActive.value) stationPick.value = queue.value.at(-1) ?? null
+			const pick = stationPick.value
+			if (pick && pick._id === handoff.pick?.trackId) recommendations.set(toRaw(pick), handoff.pick.recommendationId)
+			handedOverListen = handoff.listen ?? null
 			pendingIntent = "autoplay"
 			const restoredSound = await createHowl(currentTrack)
 			if (!restoredSound) return
@@ -1197,6 +1230,7 @@ export default defineNuxtPlugin((nuxtApp) => {
 	// `kept` are queued again straight away, so their picks are still coming up.
 	const clear = (kept: Track[] = []) => {
 		discardPicks(queue.value.filter((track) => !kept.includes(track)))
+		handedOverListen = null
 		endListen("replaced")
 		endStation()
 		shuffled = false
