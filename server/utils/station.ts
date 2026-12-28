@@ -1,5 +1,6 @@
 import { PlaybackEvent } from "#server/models/playback-event"
 import { Playlist } from "#server/models/playlist"
+import { Recommendation } from "#server/models/recommendation"
 import { User } from "#server/models/user"
 import { UserActivity } from "#server/models/user-activity"
 import { getStationCatalogue, type CatalogueTrack as Candidate } from "#server/utils/station-catalogue"
@@ -7,7 +8,7 @@ import { artistPenalty, ignoredMultiplier, scoreTaste, trackMultiplier, type Act
 
 const TASTE_WINDOW_MS = 90 * 24 * 60 * 60 * 1000
 const RECENTLY_PLAYED_MS = 24 * 60 * 60 * 1000
-// How long an offered but unplayed song stays held back.
+// How long a song offered but not listened to stays held back.
 const OFFER_WINDOW_MS = 14 * 24 * 60 * 60 * 1000
 const SAVED_SHARE = 0.15
 const FAMILIAR_SHARE = 0.6
@@ -51,7 +52,7 @@ export async function pickStationTrackIds(
 ) {
 	const now = Date.now()
 	const since = new Date(now - TASTE_WINDOW_MS)
-	const [user, events, activities, offers, playedIds, skippedIds, playlistIds, catalogue] = await Promise.all([
+	const [user, events, activities, exposures, offers, playedIds, skippedIds, playlistIds, catalogue] = await Promise.all([
 		User.findById(userId).select("savedTracks likedTracks dislikedTracks").lean<{ savedTracks?: unknown[]; likedTracks?: unknown[]; dislikedTracks?: unknown[] }>(),
 		PlaybackEvent.find({ userId, startedAt: { $gte: since } })
 			.select("trackId startedAt listenedSeconds completed source intent endReason")
@@ -60,6 +61,10 @@ export async function pickStationTrackIds(
 		UserActivity.find({ userId, type: "exposure", surface: "station", at: { $gte: new Date(now - OFFER_WINDOW_MS) } })
 			.select("itemIds")
 			.lean<{ itemIds?: unknown[] }[]>(),
+		// A pick that never started did not reach the listener, so it is not held against the song.
+		Recommendation.find({ userId, selectedAt: { $gte: new Date(now - OFFER_WINDOW_MS) }, startedAt: { $ne: null } })
+			.select("trackId")
+			.lean<{ trackId: unknown }[]>(),
 		PlaybackEvent.distinct("trackId", { userId }),
 		UserActivity.distinct("trackId", { userId, type: "skip" }),
 		Playlist.distinct("_id", { owner: userId }),
@@ -122,7 +127,9 @@ export async function pickStationTrackIds(
 	const tried = new Set([...playedIds.map(String), ...skippedIds.map(String), ...savedIds, ...likedIds])
 	const triedArtists = new Set([...tried].flatMap((id) => library.get(id)?.artists ?? []))
 	const offerCounts = new Map<string, number>()
-	for (const offer of offers) for (const id of offer.itemIds ?? []) addWeight(offerCounts, String(id), 1)
+	// Exposures from before recommendations were tracked. They cannot say what was heard, and age out.
+	for (const exposure of exposures) for (const id of exposure.itemIds ?? []) addWeight(offerCounts, String(id), 1)
+	for (const offer of offers) addWeight(offerCounts, String(offer.trackId), 1)
 
 	// What holds a song back, whichever way it is picked.
 	const chance = (track: Candidate) =>

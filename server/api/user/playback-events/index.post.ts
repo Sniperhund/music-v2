@@ -6,6 +6,7 @@ import { UserActivity } from "#server/models/user-activity"
 import { parseListenContext } from "#server/utils/activity"
 import { defineAuthenticatedEventHandler, requireAuthenticatedUser } from "#server/utils/auth"
 import { validationResponse } from "#server/utils/api-validation"
+import { updateRecommendation } from "#server/utils/recommendations"
 import { HEARD_FULLY_SHARE } from "#shared/utils/activity"
 
 export default defineAuthenticatedEventHandler(async (event) => {
@@ -73,5 +74,18 @@ export default defineAuthenticatedEventHandler(async (event) => {
 	)
 	// A play first recorded as a skip has now counted.
 	await UserActivity.deleteOne({ userId: user._id, sessionId: body.sessionId, type: "skip" })
+	await updateRecommendation(
+		user._id,
+		body.recommendationId,
+		{
+			$set: {
+				sessionId: body.sessionId,
+				listenedAt: new Date(),
+				...(completed ? { completed } : {}),
+				...(endReason === "skipped" ? { skippedAt: new Date() } : {}),
+			},
+			$max: { listenedSeconds },
+		},
+	)
 	return { saved: true }
 })

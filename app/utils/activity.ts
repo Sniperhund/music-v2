@@ -1,4 +1,4 @@
-import type { ListenContext, PlaySource } from "#shared/utils/activity"
+import type { ListenContext, PlaySource, RECOMMENDATION_EVENTS } from "#shared/utils/activity"
 
 // Smart TVs and streaming sticks name themselves in the user agent.
 const TV_USER_AGENT = /\bTV\b|SmartTV|GoogleTV|AppleTV|HbbTV|Tizen|Web0S|NetCast|VIDAA|BRAVIA|CrKey|\bAFT[A-Z]/i
@@ -21,6 +21,13 @@ export const postActivity = (activity: ListenContext & { type: string } & Record
 		body: { ...deviceContext(), ...activity },
 		keepalive: true,
 	}).catch(() => {})
+}
+
+type RecommendationEvent = (typeof RECOMMENDATION_EVENTS)[number]
+
+export const postRecommendationEvent = (id: string, event: RecommendationEvent, sessionId?: string) => {
+	void $fetch(`/api/user/recommendations/${id}`, { method: "POST", body: { event, sessionId }, keepalive: true })
+		.catch(() => {})
 }
 
 /** Where playback started from, judged by the page the user was on. */

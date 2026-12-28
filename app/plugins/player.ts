@@ -3,7 +3,7 @@ import { shapeBeatPulse } from "~/utils/beat"
 import { applyEqualizer } from "~/utils/equalizer"
 import { activeEqBands } from "#shared/utils/settings"
 import { HEARD_FULLY_SHARE, type ListenContext, type PlaySource } from "#shared/utils/activity"
-import { deviceContext, postActivity, sourceFromPath } from "~/utils/activity"
+import { deviceContext, postActivity, postRecommendationEvent, sourceFromPath } from "~/utils/activity"
 
 export default defineNuxtPlugin((nuxtApp) => {
 	const mediaBaseUrl = useRuntimeConfig().public.mediaBaseUrl
@@ -142,6 +142,8 @@ export default defineNuxtPlugin((nuxtApp) => {
 		sound: Howl
 		track: Track
 		sessionId: string
+		// Set when this listen is of a station pick.
+		recommendationId?: string
 		context: ListenContext
 		startedAt: Date | null
 		lastPosition: number
@@ -163,6 +165,8 @@ export default defineNuxtPlugin((nuxtApp) => {
 	let shuffled = false
 	const trackSources = new WeakMap<Track, PlaySource>()
 	const router = useRouter()
+	// Station picks not yet played. A song's entry goes once its listen begins, so replays are ordinary plays.
+	const recommendations = new WeakMap<Track, string>()
 	let mediaSessionSongId: string | null = null
 	let handoffSyncTimer: number | null = null
 	let handoffSaveInFlight = false
@@ -634,10 +638,13 @@ export default defineNuxtPlugin((nuxtApp) => {
 
 	const beginListen = (howl: Howl, track: Track) => {
 		if (!import.meta.client) return
+		const recommendationId = recommendations.get(toRaw(track))
+		recommendations.delete(toRaw(track))
 		listen = {
 			sound: howl,
 			track,
 			sessionId: crypto.randomUUID(),
+			recommendationId,
 			context: { ...deviceContext(), source: trackSources.get(toRaw(track)), intent: pendingIntent },
 			startedAt: null,
 			lastPosition: 0,
@@ -677,6 +684,7 @@ export default defineNuxtPlugin((nuxtApp) => {
 			...current.context,
 			sessionId: current.sessionId,
 			trackId: current.track._id,
+			recommendationId: current.recommendationId,
 			startedAt: current.startedAt.toISOString(),
 			listenedSeconds: Math.min(current.seconds, listenDuration(current)),
 			completed: current.completed,
@@ -729,6 +737,7 @@ export default defineNuxtPlugin((nuxtApp) => {
 		if (!current.startedAt) {
 			current.startedAt = new Date()
 			current.lastPosition = current.sound.seek() as number
+			if (current.recommendationId) postRecommendationEvent(current.recommendationId, "started", current.sessionId)
 			return
 		}
 		// Repeat once replays the same Howl after it ended.
@@ -764,13 +773,17 @@ export default defineNuxtPlugin((nuxtApp) => {
 			return
 		}
 		// Loaded but never played, e.g. a restored queue that was replaced.
-		if (!current.startedAt && reason !== "skipped") return
+		if (!current.startedAt && reason !== "skipped") {
+			if (current.recommendationId) postRecommendationEvent(current.recommendationId, "discarded")
+			return
+		}
 		// Reaching the end is never a skip, however little was heard.
 		if (current.completed || reason === "finished" || !useAuth().authenticated.value) return
 		reported = postActivity({
 			...current.context,
 			type: "skip",
 			trackId: current.track._id,
+			recommendationId: current.recommendationId,
 			sessionId: current.sessionId,
 			listenedSeconds: current.seconds,
 			endReason,
@@ -936,6 +949,7 @@ export default defineNuxtPlugin((nuxtApp) => {
 		updatedAt: string
 	}) => {
 		endStation()
+		discardPicks(queue.value)
 		queue.value = snapshot.queue
 		currentQueue.value = snapshot.currentTrack ? [snapshot.currentTrack, ...snapshot.queue] : [...snapshot.queue]
 		repeat.value = snapshot.repeat
@@ -1180,7 +1194,9 @@ export default defineNuxtPlugin((nuxtApp) => {
 		currentQueue.value.unshift(song)
 	}
 
-	const clear = () => {
+	// `kept` are queued again straight away, so their picks are still coming up.
+	const clear = (kept: Track[] = []) => {
+		discardPicks(queue.value.filter((track) => !kept.includes(track)))
 		endListen("replaced")
 		endStation()
 		shuffled = false
@@ -1199,6 +1215,8 @@ export default defineNuxtPlugin((nuxtApp) => {
 	const discardPlayback = async () => {
 		const pending = listen?.requests
 		listen = null
+		// Their records are about to be deleted.
+		for (const track of queue.value) recommendations.delete(toRaw(track))
 		clear()
 		prevQueue.value = []
 		await pending
@@ -1276,8 +1294,29 @@ export default defineNuxtPlugin((nuxtApp) => {
 		currentQueue.value.splice(0, Math.max(0, currentQueue.value.length - STATION_HISTORY_LIMIT))
 	}
 
-	const fetchStationTracks = (exclude: string[]) =>
-		$fetch<Track[]>("/api/user/station", { params: { exclude } })
+	const fetchStationTracks = async (exclude: string[]) => {
+		const tracks = await $fetch<(Track & { recommendationId?: string })[]>("/api/user/station", { params: { exclude } })
+		// Kept beside the track, so the ID never travels on with it, e.g. to a listening party.
+		return tracks.map(({ recommendationId, ...track }): Track => {
+			if (recommendationId) recommendations.set(track, recommendationId)
+			return track
+		})
+	}
+
+	// Picks that will not be played after all.
+	const discardPicks = (tracks: Track[]) => {
+		for (const track of tracks) {
+			const id = recommendations.get(toRaw(track))
+			if (!id) continue
+			recommendations.delete(toRaw(track))
+			postRecommendationEvent(id, "discarded")
+		}
+	}
+
+	const queuedPick = (track: Track) => {
+		const id = recommendations.get(toRaw(track))
+		if (id) postRecommendationEvent(id, "queued")
+	}
 
 	const isStationPick = (track: Track) => toRaw(track) === toRaw(stationPick.value)
 
@@ -1286,12 +1325,14 @@ export default defineNuxtPlugin((nuxtApp) => {
 		setSource(track, { type: "station" })
 		// A pick that has already started playing stays in the current queue.
 		const upcoming = queue.value.some(isStationPick)
+		if (upcoming && stationPick.value) discardPicks([stationPick.value])
 		for (const list of [queue, currentQueue]) {
 			const index = upcoming ? list.value.findIndex(isStationPick) : -1
 			if (index < 0) list.value.push(track)
 			else list.value.splice(index, 1, track)
 		}
 		stationPick.value = track
+		queuedPick(track)
 		trimStationHistory()
 	}
 
@@ -1315,10 +1356,12 @@ export default defineNuxtPlugin((nuxtApp) => {
 				].map((track) => track._id))
 			})
 			.then(([track]) => {
-				if (generation !== stationGeneration || !track) return
+				if (!track) return
+				if (generation !== stationGeneration) return discardPicks([track])
 				// The listener moved on while this was being chosen.
 				if (currentSong.value?._id !== requestedSong) stationOutdated = true
 				if (currentSong.value?._id !== track._id) setStationPick(track)
+				else discardPicks([track])
 			})
 			.catch(() => {
 				// The next song change retries.
@@ -1350,12 +1393,13 @@ export default defineNuxtPlugin((nuxtApp) => {
 		try {
 			const tracks = await fetchStationTracks([])
 			// Something else was started while the station was loading.
-			if (generation !== stationGeneration) return
+			if (generation !== stationGeneration) return discardPicks(tracks)
 			if (!tracks.length) throw new Error("No tracks available for your station")
 			clear()
 			for (const track of tracks) {
 				setSource(track, { type: "station" })
 				enqueue(track)
+				queuedPick(track)
 			}
 			stationPick.value = null
 			stationActive.value = true
@@ -1368,6 +1412,7 @@ export default defineNuxtPlugin((nuxtApp) => {
 	// Takes a track marked "not for me" out of a playing station.
 	const removeFromStation = async (trackId: string) => {
 		if (!stationActive.value) return
+		discardPicks(queue.value.filter((track) => track._id === trackId))
 		queue.value = queue.value.filter((track) => track._id !== trackId)
 		currentQueue.value = currentQueue.value.filter((track) => track._id !== trackId)
 		if (currentSong.value?._id === trackId) await next()
@@ -1376,7 +1421,7 @@ export default defineNuxtPlugin((nuxtApp) => {
 
 	// Album
 	const replaceQueue = (songs: Track[], source: PlaySource | null = routeSource()) => {
-		clear()
+		clear(songs)
 		for (const song of songs) {
 			if (source) setSource(song, source)
 			enqueue(song)

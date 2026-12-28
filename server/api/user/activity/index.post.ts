@@ -5,6 +5,7 @@ import { PlaybackEvent } from "#server/models/playback-event"
 import { defineAuthenticatedEventHandler, requireAuthenticatedUser } from "#server/utils/auth"
 import { validationResponse } from "#server/utils/api-validation"
 import { isOneOf, parseListenContext } from "#server/utils/activity"
+import { updateRecommendation } from "#server/utils/recommendations"
 import { CLIENT_ACTIVITY_TYPES, EXPOSURE_SURFACES, SEARCH_RESULT_TYPES } from "#shared/utils/activity"
 
 const MAX_EXPOSURE_ITEMS = 100
@@ -35,6 +36,13 @@ export default defineAuthenticatedEventHandler(async (event) => {
 			{ $set: { ...activity, sessionId: body.sessionId, listenedSeconds: body.listenedSeconds } },
 			{ upsert: true },
 		)
+		// Closing the page or starting something else is not a skip of the recommendation.
+		if (activity.endReason === "skipped") {
+			await updateRecommendation(user._id, body.recommendationId, {
+				$set: { skippedAt: new Date(), sessionId: body.sessionId },
+				$max: { listenedSeconds: body.listenedSeconds },
+			})
+		}
 		return { saved: true }
 	}
 	if (body.type === "search-click" || body.type === "search-miss") {
