@@ -14,8 +14,8 @@ interface Rated {
 
 const BOOTSTRAPS = 2000
 // Candidates with a recommendation rating each model needs before results open: enough to show
-// differences of about a point, not fine ones.
-export const MIN_RATED_PER_MODEL = 10
+// only clear differences, well over a point, so that it does not take long.
+export const MIN_RATED_PER_MODEL = 7
 const MIN_SEEDS = 5
 
 const mean = (values: number[]) => (values.length ? values.reduce((a, b) => a + b, 0) / values.length : null)

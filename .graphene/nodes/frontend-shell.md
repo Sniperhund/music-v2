@@ -41,3 +41,4 @@ edges:
 - ui/Tooltip.vue glides between positions by itself; wrap it in a <Transition> with opacity-0 from/to classes to fade it. The user wants such hover indicators animated, not popping. <!-- id:a323 -->
 - A page that needs a child route moves to a folder (pages/admin/users/index.vue beside [id].vue), so it is not treated as a parent that requires NuxtPage. <!-- id:cf0d -->
 - ui/LineChart.vue (formerly components/Listening/Chart.vue) is the shared line graph with hover tooltip, used by the listening page and the admin dashboard. Its height is --line-chart-height (default 8rem). <!-- id:ae38 -->
+- useApiFetch data is shallow by default: pass deep: true if the page edits it in place, or nothing redraws. A page that derives state (e.g. a resume position) from the data during setup should also pass server: false, otherwise server and client render differently and hydration leaves attributes like a disabled button stuck. <!-- id:c06a -->

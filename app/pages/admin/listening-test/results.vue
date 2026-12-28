@@ -92,8 +92,8 @@ const describe = (example: { seedId: string; candidateId: string; ratings: Liste
 
 		<template v-else-if="finished">
 			<p v-if="finished.rated < finished.total">
-				Based on {{ finished.rated }} of {{ finished.total }} candidates, so only large differences (about a
-				point) mean much. Anything you rate from now on is less blind, as you have seen the models.
+				Based on {{ finished.rated }} of {{ finished.total }} candidates, so only large differences (well over
+				a point) mean much. Anything you rate from now on is less blind, as you have seen the models.
 			</p>
 			<p class="muted">
 				Averages give each first song the same weight. “Agrees with your ordering” uses every rated pair, so it
