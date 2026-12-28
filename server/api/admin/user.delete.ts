@@ -3,6 +3,7 @@ import { User } from "../../models/user"
 import { defineAuthenticatedEventHandler, requireAuthenticatedUser, getSessionTtl } from "../../utils/auth"
 import { getSessionModel } from "../../models/session"
 import { parseMongoId } from "../../utils/api-validation"
+import { deleteUserData } from "../../utils/user-data"
 
 export default defineAuthenticatedEventHandler(async (event) => {
 	const admin = await requireAuthenticatedUser(event, true, { allowBearer: true, skipOriginCheck: true })
@@ -24,6 +25,8 @@ export default defineAuthenticatedEventHandler(async (event) => {
 		setResponseStatus(event, 409)
 		return { message: "The last admin cannot be deleted" }
 	}
+	// The account goes last, so a failure part way can be retried.
+	await deleteUserData(target._id)
 	await getSessionModel(getSessionTtl(event)).deleteMany({ userId: target._id })
 	await User.deleteOne({ _id: target._id })
 	return {}
