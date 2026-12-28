@@ -1,0 +1,2600 @@
+{
+	"id": "audio-models-1",
+	"baseline": "station",
+	"models": {
+		"effnet": {
+			"label": "Discogs-EffNet",
+			"notes": "CC BY-NC-SA 4.0. ONNX, runs in Node. effnet-multi, layer None, 1280 dimensions."
+		},
+		"maest": {
+			"label": "MAEST",
+			"notes": "CC BY-NC-SA 4.0. ONNX, runs in Node. maest-l6, layer None, 2304 dimensions."
+		},
+		"clap": {
+			"label": "CLAP",
+			"notes": "Apache-2.0. ONNX export needed or via Transformers.js. clapms, layer 0, 512 dimensions."
+		},
+		"mulan": {
+			"label": "MuQ-MuLan",
+			"notes": "CC BY-NC 4.0. PyTorch; unofficial ONNX exports exist. mulan, layer 0, 512 dimensions."
+		},
+		"muq": {
+			"label": "MuQ",
+			"notes": "CC BY-NC 4.0. PyTorch; would need an ONNX export. muq, layer 12, 1024 dimensions."
+		},
+		"mert": {
+			"label": "MERT",
+			"notes": "CC BY-NC 4.0. PyTorch; would need an ONNX export. mert95, layer 0, 768 dimensions."
+		},
+		"station": {
+			"label": "Current station",
+			"notes": "The existing algorithm, for a listener who has only liked the first song. It draws by artist and genre with chance, not by sound."
+		}
+	},
+	"seeds": [
+		{
+			"trackId": "6ac3c9f2b07011d810a9cc5f",
+			"genre": "Indie Pop",
+			"candidates": [
+				{
+					"trackId": "6ade8641186332026bce9600",
+					"sources": [
+						"mulan"
+					],
+					"percentiles": {
+						"effnet": 0.0359,
+						"maest": 0.0319,
+						"clap": 0.0139,
+						"mulan": 0.002,
+						"muq": 0.0179,
+						"mert": 0.0598
+					},
+					"sharesArtist": false,
+					"sameGenre": false
+				},
+				{
+					"trackId": "6ae68220186332026bce974a",
+					"sources": [
+						"maest"
+					],
+					"percentiles": {
+						"effnet": 0.0438,
+						"maest": 0.01,
+						"clap": 0.006,
+						"mulan": 0.0299,
+						"muq": 0.0996,
+						"mert": 0.3207
+					},
+					"sharesArtist": false,
+					"sameGenre": false
+				},
+				{
+					"trackId": "6ade860a186332026bce95fa",
+					"sources": [
+						"muq"
+					],
+					"percentiles": {
+						"effnet": 0.01,
+						"maest": 0.0518,
+						"clap": 0.0518,
+						"mulan": 0.0239,
+						"muq": 0.006,
+						"mert": 0.0279
+					},
+					"sharesArtist": false,
+					"sameGenre": false
+				}
+			]
+		},
+		{
+			"trackId": "6acd5e02f17f7f60289be5c2",
+			"genre": "Metal",
+			"candidates": [
+				{
+					"trackId": "6b3134453919dcc0c914f4ec",
+					"sources": [
+						"mert"
+					],
+					"percentiles": {
+						"effnet": 0.0517,
+						"maest": 0.004,
+						"clap": 0.0954,
+						"mulan": 0.1491,
+						"muq": 0.0219,
+						"mert": 0.002
+					},
+					"sharesArtist": false,
+					"sameGenre": false
+				},
+				{
+					"trackId": "6b1890a57aecc85b4ef671b1",
+					"sources": [
+						"effnet",
+						"maest",
+						"muq"
+					],
+					"percentiles": {
+						"effnet": 0.002,
+						"maest": 0.002,
+						"clap": 0.0139,
+						"mulan": 0.004,
+						"muq": 0.002,
+						"mert": 0.0199
+					},
+					"sharesArtist": false,
+					"sameGenre": false
+				},
+				{
+					"trackId": "6b18907b7aecc85b4ef671af",
+					"sources": [],
+					"percentiles": {
+						"effnet": 0.6402,
+						"maest": 0.507,
+						"clap": 0.3161,
+						"mulan": 0.2823,
+						"muq": 0.336,
+						"mert": 0.9742
+					},
+					"sharesArtist": false,
+					"sameGenre": false
+				}
+			]
+		},
+		{
+			"trackId": "6ade941d186332026bce96bf",
+			"genre": "Electronic",
+			"candidates": [
+				{
+					"trackId": "6ade8cca186332026bce963c",
+					"sources": [
+						"muq"
+					],
+					"percentiles": {
+						"effnet": 0.0437,
+						"maest": 0.0557,
+						"clap": 0.0875,
+						"mulan": 0.2207,
+						"muq": 0.002,
+						"mert": 0.0398
+					},
+					"sharesArtist": false,
+					"sameGenre": false
+				},
+				{
+					"trackId": "6ade966e186332026bce96fb",
+					"sources": [
+						"clap"
+					],
+					"percentiles": {
+						"effnet": 0.495,
+						"maest": 0.0159,
+						"clap": 0.002,
+						"mulan": 0.0159,
+						"muq": 0.2207,
+						"mert": 0.171
+					},
+					"sharesArtist": false,
+					"sameGenre": false
+				},
+				{
+					"trackId": "6ac92b5798d8ea44143c4f41",
+					"sources": [
+						"mert"
+					],
+					"percentiles": {
+						"effnet": 0.0537,
+						"maest": 0.0398,
+						"clap": 0.4811,
+						"mulan": 0.0417,
+						"muq": 0.3141,
+						"mert": 0.002
+					},
+					"sharesArtist": false,
+					"sameGenre": false
+				}
+			]
+		},
+		{
+			"trackId": "6ac2e9f7227eb324965c635b",
+			"genre": "Folk",
+			"candidates": [
+				{
+					"trackId": "6ac3c99fb07011d810a9cc5b",
+					"sources": [
+						"mulan",
+						"station"
+					],
+					"percentiles": {
+						"effnet": 0.167,
+						"maest": 0.1352,
+						"clap": 0.4473,
+						"mulan": 0.002,
+						"muq": 0.1133,
+						"mert": 0.336
+					},
+					"sharesArtist": false,
+					"sameGenre": true
+				},
+				{
+					"trackId": "6ae95d36d780687847c037d4",
+					"sources": [
+						"effnet"
+					],
+					"percentiles": {
+						"effnet": 0.002,
+						"maest": 0.0835,
+						"clap": 0.0457,
+						"mulan": 0.167,
+						"muq": 0.497,
+						"mert": 0.161
+					},
+					"sharesArtist": false,
+					"sameGenre": false
+				},
+				{
+					"trackId": "6ae682bc186332026bce9769",
+					"sources": [
+						"muq"
+					],
+					"percentiles": {
+						"effnet": 0.1113,
+						"maest": 0.0318,
+						"clap": 0.0199,
+						"mulan": 0.0815,
+						"muq": 0.002,
+						"mert": 0.3996
+					},
+					"sharesArtist": false,
+					"sameGenre": false
+				}
+			]
+		},
+		{
+			"trackId": "6ac2ea3f227eb324965c6360",
+			"genre": "Alternative Rap",
+			"candidates": [
+				{
+					"trackId": "6b18907b7aecc85b4ef671af",
+					"sources": [
+						"clap"
+					],
+					"percentiles": {
+						"effnet": 0.0099,
+						"maest": 0.004,
+						"clap": 0.002,
+						"mulan": 0.1948,
+						"muq": 0.0278,
+						"mert": 0.2048
+					},
+					"sharesArtist": false,
+					"sameGenre": false
+				},
+				{
+					"trackId": "6b31a45e5a0e3675da28fb0e",
+					"sources": [
+						"effnet"
+					],
+					"percentiles": {
+						"effnet": 0.002,
+						"maest": 0.507,
+						"clap": 0.3062,
+						"mulan": 0.1431,
+						"muq": 0.1769,
+						"mert": 0.7058
+					},
+					"sharesArtist": false,
+					"sameGenre": false
+				},
+				{
+					"trackId": "6b318b3e80af45559a1bba50",
+					"sources": [
+						"mulan"
+					],
+					"percentiles": {
+						"effnet": 0.4254,
+						"maest": 0.3678,
+						"clap": 0.2068,
+						"mulan": 0.002,
+						"muq": 0.1153,
+						"mert": 0.5408
+					},
+					"sharesArtist": false,
+					"sameGenre": false
+				}
+			]
+		},
+		{
+			"trackId": "6ac2ecba227eb324965c636d",
+			"genre": "Hip-Hop",
+			"candidates": [
+				{
+					"trackId": "6ac44f0a0266ba6ba25bd5d3",
+					"sources": [],
+					"percentiles": {
+						"effnet": 0.4672,
+						"maest": 0.5209,
+						"clap": 0.4891,
+						"mulan": 0.5905,
+						"muq": 0.5487,
+						"mert": 0.2604
+					},
+					"sharesArtist": false,
+					"sameGenre": false
+				},
+				{
+					"trackId": "6ad56324f38a61869e638ef7",
+					"sources": [
+						"maest",
+						"clap",
+						"station"
+					],
+					"percentiles": {
+						"effnet": 0.006,
+						"maest": 0.002,
+						"clap": 0.002,
+						"mulan": 0.0398,
+						"muq": 0.0139,
+						"mert": 0.1352
+					},
+					"sharesArtist": false,
+					"sameGenre": true
+				},
+				{
+					"trackId": "6ae95d92d780687847c037dd",
+					"sources": [],
+					"percentiles": {
+						"effnet": 0.507,
+						"maest": 0.7714,
+						"clap": 0.3837,
+						"mulan": 0.503,
+						"muq": 0.3857,
+						"mert": 0.3459
+					},
+					"sharesArtist": false,
+					"sameGenre": false
+				}
+			]
+		},
+		{
+			"trackId": "6ac573a790519a99661da8ed",
+			"genre": "J-Pop",
+			"candidates": [
+				{
+					"trackId": "6ade969f186332026bce9701",
+					"sources": [
+						"mert"
+					],
+					"percentiles": {
+						"effnet": 0.0596,
+						"maest": 0.0417,
+						"clap": 0.0239,
+						"mulan": 0.4891,
+						"muq": 0.1352,
+						"mert": 0.002
+					},
+					"sharesArtist": false,
+					"sameGenre": false
+				},
+				{
+					"trackId": "6ade8b5c186332026bce9615",
+					"sources": [
+						"mulan"
+					],
+					"percentiles": {
+						"effnet": 0.1113,
+						"maest": 0.0298,
+						"clap": 0.3678,
+						"mulan": 0.002,
+						"muq": 0.0795,
+						"mert": 0.5527
+					},
+					"sharesArtist": false,
+					"sameGenre": false
+				},
+				{
+					"trackId": "6ac2eaa8227eb324965c6365",
+					"sources": [
+						"station"
+					],
+					"percentiles": {
+						"effnet": 0.5209,
+						"maest": 0.5348,
+						"clap": 0.0517,
+						"mulan": 0.2346,
+						"muq": 0.7773,
+						"mert": 0.7356
+					},
+					"sharesArtist": false,
+					"sameGenre": false
+				}
+			]
+		},
+		{
+			"trackId": "6ade8e5d186332026bce9669",
+			"genre": "Christian",
+			"candidates": [
+				{
+					"trackId": "6ade865b186332026bce9602",
+					"sources": [
+						"clap"
+					],
+					"percentiles": {
+						"effnet": 0.008,
+						"maest": 0.0179,
+						"clap": 0.004,
+						"mulan": 0.0099,
+						"muq": 0.0755,
+						"mert": 0.2982
+					},
+					"sharesArtist": false,
+					"sameGenre": false
+				},
+				{
+					"trackId": "6b188aeb7aecc85b4ef67194",
+					"sources": [
+						"maest"
+					],
+					"percentiles": {
+						"effnet": 0.006,
+						"maest": 0.008,
+						"clap": 0.0159,
+						"mulan": 0.0676,
+						"muq": 0.1272,
+						"mert": 0.0099
+					},
+					"sharesArtist": false,
+					"sameGenre": false
+				},
+				{
+					"trackId": "6b3132cb3919dcc0c914f4de",
+					"sources": [
+						"mert"
+					],
+					"percentiles": {
+						"effnet": 0.0855,
+						"maest": 0.0457,
+						"clap": 0.0318,
+						"mulan": 0.0139,
+						"muq": 0.006,
+						"mert": 0.002
+					},
+					"sharesArtist": false,
+					"sameGenre": false
+				}
+			]
+		},
+		{
+			"trackId": "6ac2f6e02502e5c78ba0da13",
+			"genre": "Alternative Rock",
+			"candidates": [
+				{
+					"trackId": "6b318b6080af45559a1bba52",
+					"sources": [
+						"muq"
+					],
+					"percentiles": {
+						"effnet": 0.1213,
+						"maest": 0.2684,
+						"clap": 0.0437,
+						"mulan": 0.0417,
+						"muq": 0.002,
+						"mert": 0.3559
+					},
+					"sharesArtist": false,
+					"sameGenre": false
+				},
+				{
+					"trackId": "6b1891c37aecc85b4ef671c2",
+					"sources": [
+						"effnet",
+						"maest"
+					],
+					"percentiles": {
+						"effnet": 0.002,
+						"maest": 0.004,
+						"clap": 0.0457,
+						"mulan": 0.0099,
+						"muq": 0.0099,
+						"mert": 0.0477
+					},
+					"sharesArtist": false,
+					"sameGenre": false
+				},
+				{
+					"trackId": "6ade8ae1186332026bce9607",
+					"sources": [
+						"mert"
+					],
+					"percentiles": {
+						"effnet": 0.5328,
+						"maest": 0.2366,
+						"clap": 0.8072,
+						"mulan": 0.8668,
+						"muq": 0.0477,
+						"mert": 0.002
+					},
+					"sharesArtist": false,
+					"sameGenre": false
+				}
+			]
+		},
+		{
+			"trackId": "6acd5f65f17f7f60289be5cb",
+			"genre": "Rock",
+			"candidates": [
+				{
+					"trackId": "6ade8b9c186332026bce961c",
+					"sources": [
+						"station"
+					],
+					"percentiles": {
+						"effnet": 0.5229,
+						"maest": 0.5507,
+						"clap": 0.503,
+						"mulan": 0.7038,
+						"muq": 0.6501,
+						"mert": 0.3857
+					},
+					"sharesArtist": false,
+					"sameGenre": true
+				},
+				{
+					"trackId": "6ade8b2c186332026bce960f",
+					"sources": [
+						"effnet"
+					],
+					"percentiles": {
+						"effnet": 0.002,
+						"maest": 0.0239,
+						"clap": 0.2545,
+						"mulan": 0.0636,
+						"muq": 0.0696,
+						"mert": 0.4314
+					},
+					"sharesArtist": false,
+					"sameGenre": false
+				},
+				{
+					"trackId": "6ac2f1a4227eb324965c6382",
+					"sources": [
+						"clap"
+					],
+					"percentiles": {
+						"effnet": 0.0099,
+						"maest": 0.0119,
+						"clap": 0.002,
+						"mulan": 0.0676,
+						"muq": 0.1054,
+						"mert": 0.0855
+					},
+					"sharesArtist": false,
+					"sameGenre": false
+				}
+			]
+		},
+		{
+			"trackId": "6ade91a1186332026bce968e",
+			"genre": "Dance",
+			"candidates": [
+				{
+					"trackId": "6ade7e08186332026bce95d2",
+					"sources": [
+						"muq"
+					],
+					"percentiles": {
+						"effnet": 0.1909,
+						"maest": 0.1054,
+						"clap": 0.2266,
+						"mulan": 0.2445,
+						"muq": 0.002,
+						"mert": 0.2048
+					},
+					"sharesArtist": false,
+					"sameGenre": false
+				},
+				{
+					"trackId": "6ade8edc186332026bce9674",
+					"sources": [
+						"clap",
+						"mert"
+					],
+					"percentiles": {
+						"effnet": 0.0159,
+						"maest": 0.004,
+						"clap": 0.002,
+						"mulan": 0.0239,
+						"muq": 0.0417,
+						"mert": 0.002
+					},
+					"sharesArtist": false,
+					"sameGenre": false
+				},
+				{
+					"trackId": "6b300f687aecc85b4ef6736c",
+					"sources": [
+						"mulan"
+					],
+					"percentiles": {
+						"effnet": 0.0755,
+						"maest": 0.0656,
+						"clap": 0.0139,
+						"mulan": 0.002,
+						"muq": 0.0537,
+						"mert": 0.3062
+					},
+					"sharesArtist": false,
+					"sameGenre": false
+				}
+			]
+		},
+		{
+			"trackId": "6ac44ddd0266ba6ba25bd5d0",
+			"genre": "Soundtrack",
+			"candidates": [
+				{
+					"trackId": "6ae95c8ed780687847c037cc",
+					"sources": [
+						"effnet",
+						"maest",
+						"clap",
+						"mulan"
+					],
+					"percentiles": {
+						"effnet": 0.004,
+						"maest": 0.004,
+						"clap": 0.008,
+						"mulan": 0.004,
+						"muq": 0.008,
+						"mert": 0.0139
+					},
+					"sharesArtist": false,
+					"sameGenre": false
+				},
+				{
+					"trackId": "6b3134453919dcc0c914f4ec",
+					"sources": [
+						"station"
+					],
+					"percentiles": {
+						"effnet": 0.0915,
+						"maest": 0.0338,
+						"clap": 0.0915,
+						"mulan": 0.2465,
+						"muq": 0.0517,
+						"mert": 0.5805
+					},
+					"sharesArtist": false,
+					"sameGenre": true
+				},
+				{
+					"trackId": "6ae95e00d780687847c037e7",
+					"sources": [
+						"muq"
+					],
+					"percentiles": {
+						"effnet": 0.0537,
+						"maest": 0.0159,
+						"clap": 0.1173,
+						"mulan": 0.0298,
+						"muq": 0.006,
+						"mert": 0.0199
+					},
+					"sharesArtist": false,
+					"sameGenre": false
+				}
+			]
+		},
+		{
+			"trackId": "6ade91c0186332026bce9692",
+			"genre": "Singer/Songwriter",
+			"candidates": [
+				{
+					"trackId": "6b3135353919dcc0c914f4fd",
+					"sources": [
+						"station"
+					],
+					"percentiles": {
+						"effnet": 0.1054,
+						"maest": 0.1829,
+						"clap": 0.1769,
+						"mulan": 0.1113,
+						"muq": 0.336,
+						"mert": 0.2584
+					},
+					"sharesArtist": false,
+					"sameGenre": true
+				},
+				{
+					"trackId": "6ab8216c5353e726321cf920",
+					"sources": [
+						"mulan"
+					],
+					"percentiles": {
+						"effnet": 0.0318,
+						"maest": 0.0736,
+						"clap": 0.34,
+						"mulan": 0.002,
+						"muq": 0.0099,
+						"mert": 0.0159
+					},
+					"sharesArtist": false,
+					"sameGenre": false
+				},
+				{
+					"trackId": "6b30101b7aecc85b4ef67374",
+					"sources": [
+						"mert"
+					],
+					"percentiles": {
+						"effnet": 0.008,
+						"maest": 0.0099,
+						"clap": 0.0159,
+						"mulan": 0.0398,
+						"muq": 0.1233,
+						"mert": 0.002
+					},
+					"sharesArtist": false,
+					"sameGenre": false
+				}
+			]
+		},
+		{
+			"trackId": "6ae95e00d780687847c037e7",
+			"genre": "Music",
+			"candidates": [
+				{
+					"trackId": "6b301c054aa991b80d26eeb6",
+					"sources": [],
+					"percentiles": {
+						"effnet": 0.743,
+						"maest": 0.6096,
+						"clap": 0.8705,
+						"mulan": 0.7211,
+						"muq": 0.6693,
+						"mert": 0.6693
+					},
+					"sharesArtist": false,
+					"sameGenre": false
+				},
+				{
+					"trackId": "6b301bc64aa991b80d26eeb3",
+					"sources": [
+						"effnet",
+						"clap",
+						"mulan",
+						"muq"
+					],
+					"percentiles": {
+						"effnet": 0.002,
+						"maest": 0.004,
+						"clap": 0.002,
+						"mulan": 0.002,
+						"muq": 0.002,
+						"mert": 0.0179
+					},
+					"sharesArtist": false,
+					"sameGenre": false
+				},
+				{
+					"trackId": "6ac44fe590519a99661da8e5",
+					"sources": [
+						"maest"
+					],
+					"percentiles": {
+						"effnet": 0.008,
+						"maest": 0.002,
+						"clap": 0.0179,
+						"mulan": 0.012,
+						"muq": 0.006,
+						"mert": 0.008
+					},
+					"sharesArtist": false,
+					"sameGenre": false
+				}
+			]
+		},
+		{
+			"trackId": "6ab8216c5353e726321cf920",
+			"genre": "Alternative",
+			"candidates": [
+				{
+					"trackId": "6ade8bed186332026bce9623",
+					"sources": [
+						"mert"
+					],
+					"percentiles": {
+						"effnet": 0.1332,
+						"maest": 0.0636,
+						"clap": 0.2306,
+						"mulan": 0.2107,
+						"muq": 0.0775,
+						"mert": 0.002
+					},
+					"sharesArtist": false,
+					"sameGenre": true
+				},
+				{
+					"trackId": "6b3192efccea3517b83b959b",
+					"sources": [
+						"maest"
+					],
+					"percentiles": {
+						"effnet": 0.004,
+						"maest": 0.002,
+						"clap": 0.0199,
+						"mulan": 0.006,
+						"muq": 0.0318,
+						"mert": 0.1093
+					},
+					"sharesArtist": false,
+					"sameGenre": true
+				},
+				{
+					"trackId": "6ac44f0a0266ba6ba25bd5d3",
+					"sources": [
+						"muq"
+					],
+					"percentiles": {
+						"effnet": 0.1372,
+						"maest": 0.171,
+						"clap": 0.1113,
+						"mulan": 0.3439,
+						"muq": 0.002,
+						"mert": 0.1252
+					},
+					"sharesArtist": false,
+					"sameGenre": false
+				}
+			]
+		},
+		{
+			"trackId": "6ac92e0798d8ea44143c4f49",
+			"genre": "Hip-Hop/Rap",
+			"candidates": [
+				{
+					"trackId": "6ab6e1335353e726321cf4b8",
+					"sources": [
+						"effnet"
+					],
+					"percentiles": {
+						"effnet": 0.006,
+						"maest": 0.0219,
+						"clap": 0.163,
+						"mulan": 0.0119,
+						"muq": 0.0298,
+						"mert": 0.1869
+					},
+					"sharesArtist": false,
+					"sameGenre": true
+				},
+				{
+					"trackId": "6b1890cb7aecc85b4ef671b4",
+					"sources": [
+						"mert"
+					],
+					"percentiles": {
+						"effnet": 0.165,
+						"maest": 0.0596,
+						"clap": 0.2107,
+						"mulan": 0.0656,
+						"muq": 0.2863,
+						"mert": 0.0099
+					},
+					"sharesArtist": false,
+					"sameGenre": true
+				},
+				{
+					"trackId": "6b31a066ccea3517b83b9616",
+					"sources": [
+						"station"
+					],
+					"percentiles": {
+						"effnet": 0.1948,
+						"maest": 0.3141,
+						"clap": 0.4135,
+						"mulan": 0.3678,
+						"muq": 0.3101,
+						"mert": 0.5368
+					},
+					"sharesArtist": false,
+					"sameGenre": true
+				}
+			]
+		},
+		{
+			"trackId": "6ab821bf5353e726321cf986",
+			"genre": "Hip-Hop/Rap",
+			"candidates": [
+				{
+					"trackId": "6ab6e1fa5353e726321cf507",
+					"sources": [
+						"maest"
+					],
+					"percentiles": {
+						"effnet": 0.0537,
+						"maest": 0.004,
+						"clap": 0.0219,
+						"mulan": 0.0199,
+						"muq": 0.0676,
+						"mert": 0.0477
+					},
+					"sharesArtist": false,
+					"sameGenre": true
+				},
+				{
+					"trackId": "6ade9220186332026bce969d",
+					"sources": [
+						"station"
+					],
+					"percentiles": {
+						"effnet": 0.0875,
+						"maest": 0.0318,
+						"clap": 0.0119,
+						"mulan": 0.3062,
+						"muq": 0.2744,
+						"mert": 0.1173
+					},
+					"sharesArtist": false,
+					"sameGenre": true
+				},
+				{
+					"trackId": "6ac3cc23b07011d810a9cc66",
+					"sources": [
+						"mulan"
+					],
+					"percentiles": {
+						"effnet": 0.1292,
+						"maest": 0.2465,
+						"clap": 0.1272,
+						"mulan": 0.002,
+						"muq": 0.008,
+						"mert": 0.3002
+					},
+					"sharesArtist": false,
+					"sameGenre": true
+				}
+			]
+		},
+		{
+			"trackId": "6b3011bd0eac008d86f30939",
+			"genre": "Pop",
+			"candidates": [
+				{
+					"trackId": "6b31939fccea3517b83b95a7",
+					"sources": [
+						"effnet",
+						"mulan"
+					],
+					"percentiles": {
+						"effnet": 0.002,
+						"maest": 0.008,
+						"clap": 0.0219,
+						"mulan": 0.002,
+						"muq": 0.0437,
+						"mert": 0.0219
+					},
+					"sharesArtist": false,
+					"sameGenre": true
+				},
+				{
+					"trackId": "6b31325a3919dcc0c914f4d5",
+					"sources": [
+						"clap"
+					],
+					"percentiles": {
+						"effnet": 0.0159,
+						"maest": 0.0139,
+						"clap": 0.008,
+						"mulan": 0.008,
+						"muq": 0.171,
+						"mert": 0.2724
+					},
+					"sharesArtist": false,
+					"sameGenre": false
+				},
+				{
+					"trackId": "6b3135563919dcc0c914f501",
+					"sources": [
+						"maest"
+					],
+					"percentiles": {
+						"effnet": 0.0338,
+						"maest": 0.004,
+						"clap": 0.0437,
+						"mulan": 0.0755,
+						"muq": 0.0676,
+						"mert": 0.0895
+					},
+					"sharesArtist": false,
+					"sameGenre": false
+				}
+			]
+		},
+		{
+			"trackId": "6ae683ef186332026bce97a6",
+			"genre": "Pop",
+			"candidates": [
+				{
+					"trackId": "6ade97ce186332026bce9716",
+					"sources": [
+						"muq"
+					],
+					"percentiles": {
+						"effnet": 0.6899,
+						"maest": 0.1968,
+						"clap": 0.9046,
+						"mulan": 0.0219,
+						"muq": 0.002,
+						"mert": 0.0656
+					},
+					"sharesArtist": false,
+					"sameGenre": false
+				},
+				{
+					"trackId": "6b3012640eac008d86f30948",
+					"sources": [
+						"mulan"
+					],
+					"percentiles": {
+						"effnet": 0.0815,
+						"maest": 0.163,
+						"clap": 0.1213,
+						"mulan": 0.002,
+						"muq": 0.499,
+						"mert": 0.2704
+					},
+					"sharesArtist": false,
+					"sameGenre": false
+				},
+				{
+					"trackId": "6ade92a3186332026bce96a7",
+					"sources": [
+						"effnet",
+						"maest"
+					],
+					"percentiles": {
+						"effnet": 0.002,
+						"maest": 0.0139,
+						"clap": 0.0557,
+						"mulan": 0.004,
+						"muq": 0.0934,
+						"mert": 0.1531
+					},
+					"sharesArtist": false,
+					"sameGenre": false
+				}
+			]
+		},
+		{
+			"trackId": "6ac2eaa8227eb324965c6365",
+			"genre": "Pop",
+			"candidates": [
+				{
+					"trackId": "6ae681b7186332026bce9738",
+					"sources": [
+						"clap"
+					],
+					"percentiles": {
+						"effnet": 0.2107,
+						"maest": 0.006,
+						"clap": 0.002,
+						"mulan": 0.2445,
+						"muq": 0.2386,
+						"mert": 0.4175
+					},
+					"sharesArtist": false,
+					"sameGenre": true
+				},
+				{
+					"trackId": "6ade97fd186332026bce9718",
+					"sources": [
+						"mulan"
+					],
+					"percentiles": {
+						"effnet": 0.1431,
+						"maest": 0.0318,
+						"clap": 0.1531,
+						"mulan": 0.002,
+						"muq": 0.0775,
+						"mert": 0.2048
+					},
+					"sharesArtist": false,
+					"sameGenre": false
+				},
+				{
+					"trackId": "6ac92cff98d8ea44143c4f45",
+					"sources": [
+						"effnet",
+						"mert"
+					],
+					"percentiles": {
+						"effnet": 0.002,
+						"maest": 0.0557,
+						"clap": 0.1789,
+						"mulan": 0.0258,
+						"muq": 0.6064,
+						"mert": 0.002
+					},
+					"sharesArtist": false,
+					"sameGenre": false
+				}
+			]
+		},
+		{
+			"trackId": "6ade85ef186332026bce95f7",
+			"genre": "Pop",
+			"candidates": [
+				{
+					"trackId": "6ade93fe186332026bce96bb",
+					"sources": [
+						"maest"
+					],
+					"percentiles": {
+						"effnet": 0.0219,
+						"maest": 0.0139,
+						"clap": 0.1531,
+						"mulan": 0.0398,
+						"muq": 0.0318,
+						"mert": 0.169
+					},
+					"sharesArtist": false,
+					"sameGenre": false
+				},
+				{
+					"trackId": "6ade93a4186332026bce96b4",
+					"sources": [
+						"mulan"
+					],
+					"percentiles": {
+						"effnet": 0.0239,
+						"maest": 0.0239,
+						"clap": 0.0417,
+						"mulan": 0.006,
+						"muq": 0.0338,
+						"mert": 0.3559
+					},
+					"sharesArtist": false,
+					"sameGenre": false
+				},
+				{
+					"trackId": "6ae68470186332026bce97b5",
+					"sources": [
+						"mert"
+					],
+					"percentiles": {
+						"effnet": 0.0258,
+						"maest": 0.2068,
+						"clap": 0.1849,
+						"mulan": 0.0954,
+						"muq": 0.1272,
+						"mert": 0.006
+					},
+					"sharesArtist": false,
+					"sameGenre": true
+				}
+			]
+		},
+		{
+			"trackId": "6b301d994aa991b80d26eec8",
+			"genre": "Alternative",
+			"candidates": [
+				{
+					"trackId": "6ac2f097227eb324965c6374",
+					"sources": [
+						"effnet"
+					],
+					"percentiles": {
+						"effnet": 0.0099,
+						"maest": 0.0278,
+						"clap": 0.1014,
+						"mulan": 0.0755,
+						"muq": 0.0895,
+						"mert": 0.1571
+					},
+					"sharesArtist": false,
+					"sameGenre": false
+				},
+				{
+					"trackId": "6b1890307aecc85b4ef671ab",
+					"sources": [
+						"muq"
+					],
+					"percentiles": {
+						"effnet": 0.2386,
+						"maest": 0.0199,
+						"clap": 0.0696,
+						"mulan": 0.006,
+						"muq": 0.006,
+						"mert": 0.1312
+					},
+					"sharesArtist": false,
+					"sameGenre": true
+				},
+				{
+					"trackId": "6ade8521186332026bce95eb",
+					"sources": [
+						"maest"
+					],
+					"percentiles": {
+						"effnet": 0.004,
+						"maest": 0.002,
+						"clap": 0.004,
+						"mulan": 0.004,
+						"muq": 0.0795,
+						"mert": 0.008
+					},
+					"sharesArtist": false,
+					"sameGenre": false
+				}
+			]
+		},
+		{
+			"trackId": "6b3013350eac008d86f30958",
+			"genre": "Pop",
+			"candidates": [
+				{
+					"trackId": "6ac2f3b3227eb324965c638b",
+					"sources": [
+						"station"
+					],
+					"percentiles": {
+						"effnet": 0.6461,
+						"maest": 0.3738,
+						"clap": 0.6064,
+						"mulan": 0.1471,
+						"muq": 0.3757,
+						"mert": 0.8986
+					},
+					"sharesArtist": false,
+					"sameGenre": true
+				},
+				{
+					"trackId": "6ae6835d186332026bce978c",
+					"sources": [
+						"muq"
+					],
+					"percentiles": {
+						"effnet": 0.0258,
+						"maest": 0.008,
+						"clap": 0.0099,
+						"mulan": 0.0457,
+						"muq": 0.002,
+						"mert": 0.0258
+					},
+					"sharesArtist": false,
+					"sameGenre": true
+				},
+				{
+					"trackId": "6b300c147aecc85b4ef67363",
+					"sources": [
+						"clap"
+					],
+					"percentiles": {
+						"effnet": 0.0159,
+						"maest": 0.0954,
+						"clap": 0.002,
+						"mulan": 0.0119,
+						"muq": 0.0099,
+						"mert": 0.3897
+					},
+					"sharesArtist": false,
+					"sameGenre": false
+				}
+			]
+		},
+		{
+			"trackId": "69a3e9d7c6cdc4a11cd63025",
+			"genre": "Pop",
+			"candidates": [
+				{
+					"trackId": "6ade9521186332026bce96e0",
+					"sources": [
+						"effnet"
+					],
+					"percentiles": {
+						"effnet": 0.004,
+						"maest": 0.0398,
+						"clap": 0.338,
+						"mulan": 0.4016,
+						"muq": 0.0676,
+						"mert": 0.002
+					},
+					"sharesArtist": false,
+					"sameGenre": true
+				},
+				{
+					"trackId": "6ade9707186332026bce970b",
+					"sources": [
+						"mert"
+					],
+					"percentiles": {
+						"effnet": 0.4414,
+						"maest": 0.7376,
+						"clap": 0.2008,
+						"mulan": 0.0716,
+						"muq": 0.336,
+						"mert": 0.004
+					},
+					"sharesArtist": false,
+					"sameGenre": false
+				},
+				{
+					"trackId": "6ade8534186332026bce95ed",
+					"sources": [
+						"station"
+					],
+					"percentiles": {
+						"effnet": 0.6382,
+						"maest": 0.4632,
+						"clap": 0.9245,
+						"mulan": 0.831,
+						"muq": 0.9821,
+						"mert": 0.4235
+					},
+					"sharesArtist": false,
+					"sameGenre": true
+				}
+			]
+		},
+		{
+			"trackId": "6ae68433186332026bce97af",
+			"genre": "Pop",
+			"candidates": [
+				{
+					"trackId": "6ade8b45186332026bce9612",
+					"sources": [
+						"mulan"
+					],
+					"percentiles": {
+						"effnet": 0.5964,
+						"maest": 0.163,
+						"clap": 0.7435,
+						"mulan": 0.0219,
+						"muq": 0.0398,
+						"mert": 0.1571
+					},
+					"sharesArtist": false,
+					"sameGenre": true
+				},
+				{
+					"trackId": "6ac3cb15b07011d810a9cc62",
+					"sources": [
+						"maest"
+					],
+					"percentiles": {
+						"effnet": 0.0278,
+						"maest": 0.0298,
+						"clap": 0.0338,
+						"mulan": 0.0358,
+						"muq": 0.1034,
+						"mert": 0.1233
+					},
+					"sharesArtist": false,
+					"sameGenre": true
+				},
+				{
+					"trackId": "6ae6827a186332026bce9759",
+					"sources": [
+						"station"
+					],
+					"percentiles": {
+						"effnet": 0.175,
+						"maest": 0.1352,
+						"clap": 0.5189,
+						"mulan": 0.1412,
+						"muq": 0.0497,
+						"mert": 0.2366
+					},
+					"sharesArtist": false,
+					"sameGenre": true
+				}
+			]
+		},
+		{
+			"trackId": "6ae68439186332026bce97b1",
+			"genre": "Pop",
+			"candidates": [
+				{
+					"trackId": "6b300fc07aecc85b4ef6736f",
+					"sources": [
+						"maest"
+					],
+					"percentiles": {
+						"effnet": 0.0159,
+						"maest": 0.004,
+						"clap": 0.006,
+						"mulan": 0.006,
+						"muq": 0.004,
+						"mert": 0.0139
+					},
+					"sharesArtist": false,
+					"sameGenre": true
+				},
+				{
+					"trackId": "6ade91db186332026bce9696",
+					"sources": [
+						"station"
+					],
+					"percentiles": {
+						"effnet": 0.2604,
+						"maest": 0.0696,
+						"clap": 0.1213,
+						"mulan": 0.0318,
+						"muq": 0.0457,
+						"mert": 0.1531
+					},
+					"sharesArtist": false,
+					"sameGenre": true
+				},
+				{
+					"trackId": "6b3133053919dcc0c914f4e1",
+					"sources": [
+						"clap"
+					],
+					"percentiles": {
+						"effnet": 0.0119,
+						"maest": 0.0398,
+						"clap": 0.002,
+						"mulan": 0.0398,
+						"muq": 0.0378,
+						"mert": 0.0557
+					},
+					"sharesArtist": false,
+					"sameGenre": false
+				}
+			]
+		},
+		{
+			"trackId": "6abc4d1961787b48e5f3a5e1",
+			"genre": "Alternative",
+			"candidates": [
+				{
+					"trackId": "6ac2ffcd227eb324965c639a",
+					"sources": [],
+					"percentiles": {
+						"effnet": 0.2942,
+						"maest": 0.0656,
+						"clap": 0.0179,
+						"mulan": 0.0656,
+						"muq": 0.0378,
+						"mert": 0.0119
+					},
+					"sharesArtist": true,
+					"sameGenre": true
+				},
+				{
+					"trackId": "6ac92b2398d8ea44143c4f3f",
+					"sources": [],
+					"percentiles": {
+						"effnet": 0.9046,
+						"maest": 0.7296,
+						"clap": 0.8091,
+						"mulan": 0.6123,
+						"muq": 0.6203,
+						"mert": 0.8191
+					},
+					"sharesArtist": false,
+					"sameGenre": false
+				},
+				{
+					"trackId": "6ac300c8227eb324965c63a0",
+					"sources": [],
+					"percentiles": {
+						"effnet": 0.0119,
+						"maest": 0.0179,
+						"clap": 0.0139,
+						"mulan": 0.002,
+						"muq": 0.3002,
+						"mert": 0.0497
+					},
+					"sharesArtist": false,
+					"sameGenre": false
+				}
+			]
+		},
+		{
+			"trackId": "6ade8ae1186332026bce9607",
+			"genre": "Alternative",
+			"candidates": [
+				{
+					"trackId": "6ade8c29186332026bce9629",
+					"sources": [
+						"mulan"
+					],
+					"percentiles": {
+						"effnet": 0.1392,
+						"maest": 0.0338,
+						"clap": 0.0676,
+						"mulan": 0.004,
+						"muq": 0.0179,
+						"mert": 0.0755
+					},
+					"sharesArtist": false,
+					"sameGenre": true
+				},
+				{
+					"trackId": "6b31933fccea3517b83b959f",
+					"sources": [
+						"station"
+					],
+					"percentiles": {
+						"effnet": 0.7952,
+						"maest": 0.4592,
+						"clap": 0.6382,
+						"mulan": 0.668,
+						"muq": 0.3837,
+						"mert": 0.8986
+					},
+					"sharesArtist": false,
+					"sameGenre": true
+				},
+				{
+					"trackId": "6ade8593186332026bce95f3",
+					"sources": [
+						"effnet"
+					],
+					"percentiles": {
+						"effnet": 0.004,
+						"maest": 0.006,
+						"clap": 0.008,
+						"mulan": 0.0298,
+						"muq": 0.0199,
+						"mert": 0.1511
+					},
+					"sharesArtist": false,
+					"sameGenre": false
+				}
+			]
+		},
+		{
+			"trackId": "6ae682ad186332026bce9763",
+			"genre": "Music",
+			"candidates": [
+				{
+					"trackId": "6b31a67e5a0e3675da28fb25",
+					"sources": [
+						"muq"
+					],
+					"percentiles": {
+						"effnet": 0.0954,
+						"maest": 0.1531,
+						"clap": 0.0378,
+						"mulan": 0.0477,
+						"muq": 0.0119,
+						"mert": 0.4235
+					},
+					"sharesArtist": false,
+					"sameGenre": false
+				},
+				{
+					"trackId": "6ade97b5186332026bce9714",
+					"sources": [
+						"mulan"
+					],
+					"percentiles": {
+						"effnet": 0.4056,
+						"maest": 0.1431,
+						"clap": 0.2962,
+						"mulan": 0.002,
+						"muq": 0.5268,
+						"mert": 0.3618
+					},
+					"sharesArtist": false,
+					"sameGenre": false
+				},
+				{
+					"trackId": "6ae681c5186332026bce973a",
+					"sources": [
+						"mert"
+					],
+					"percentiles": {
+						"effnet": 0.4553,
+						"maest": 0.2704,
+						"clap": 0.3439,
+						"mulan": 0.3996,
+						"muq": 0.4036,
+						"mert": 0.008
+					},
+					"sharesArtist": false,
+					"sameGenre": false
+				}
+			]
+		},
+		{
+			"trackId": "6b3130bd3919dcc0c914f4b3",
+			"genre": "Alternative",
+			"candidates": [
+				{
+					"trackId": "6ade8efa186332026bce9677",
+					"sources": [
+						"mulan"
+					],
+					"percentiles": {
+						"effnet": 0.004,
+						"maest": 0.0278,
+						"clap": 0.0159,
+						"mulan": 0.002,
+						"muq": 0.1332,
+						"mert": 0.2147
+					},
+					"sharesArtist": false,
+					"sameGenre": true
+				},
+				{
+					"trackId": "6b3195c8ccea3517b83b95c2",
+					"sources": [
+						"effnet"
+					],
+					"percentiles": {
+						"effnet": 0.002,
+						"maest": 0.002,
+						"clap": 0.0119,
+						"mulan": 0.004,
+						"muq": 0.006,
+						"mert": 0.0457
+					},
+					"sharesArtist": false,
+					"sameGenre": true
+				},
+				{
+					"trackId": "6ade8ea4186332026bce9670",
+					"sources": [
+						"mert"
+					],
+					"percentiles": {
+						"effnet": 0.2386,
+						"maest": 0.2068,
+						"clap": 0.1491,
+						"mulan": 0.6581,
+						"muq": 0.8111,
+						"mert": 0.002
+					},
+					"sharesArtist": false,
+					"sameGenre": false
+				}
+			]
+		},
+		{
+			"trackId": "6b188b257aecc85b4ef67198",
+			"genre": "Pop",
+			"candidates": [
+				{
+					"trackId": "6b3134a03919dcc0c914f4f2",
+					"sources": [
+						"mulan"
+					],
+					"percentiles": {
+						"effnet": 0.0119,
+						"maest": 0.0278,
+						"clap": 0.002,
+						"mulan": 0.004,
+						"muq": 0.2306,
+						"mert": 0.3459
+					},
+					"sharesArtist": false,
+					"sameGenre": true
+				},
+				{
+					"trackId": "6b3135653919dcc0c914f503",
+					"sources": [
+						"clap"
+					],
+					"percentiles": {
+						"effnet": 0.0577,
+						"maest": 0.0099,
+						"clap": 0.008,
+						"mulan": 0.0099,
+						"muq": 0.0457,
+						"mert": 0.0596
+					},
+					"sharesArtist": false,
+					"sameGenre": true
+				},
+				{
+					"trackId": "6ac2f55e227eb324965c638f",
+					"sources": [
+						"effnet"
+					],
+					"percentiles": {
+						"effnet": 0.004,
+						"maest": 0.0239,
+						"clap": 0.0775,
+						"mulan": 0.0417,
+						"muq": 0.0318,
+						"mert": 0.1252
+					},
+					"sharesArtist": false,
+					"sameGenre": false
+				}
+			]
+		},
+		{
+			"trackId": "6b3012f40eac008d86f30954",
+			"genre": "Hip-Hop/Rap",
+			"candidates": [
+				{
+					"trackId": "6ac91a4098d8ea44143c4f2d",
+					"sources": [],
+					"percentiles": {
+						"effnet": 0.994,
+						"maest": 0.996,
+						"clap": 0.9821,
+						"mulan": 0.9066,
+						"muq": 0.8966,
+						"mert": 0.7634
+					},
+					"sharesArtist": false,
+					"sameGenre": false
+				},
+				{
+					"trackId": "6ade95f5186332026bce96f1",
+					"sources": [],
+					"percentiles": {
+						"effnet": 0.2584,
+						"maest": 0.1213,
+						"clap": 0.2465,
+						"mulan": 0.1491,
+						"muq": 0.1252,
+						"mert": 0.4433
+					},
+					"sharesArtist": true,
+					"sameGenre": true
+				},
+				{
+					"trackId": "6ac44ef00266ba6ba25bd5d2",
+					"sources": [],
+					"percentiles": {
+						"effnet": 0.5268,
+						"maest": 0.503,
+						"clap": 0.4036,
+						"mulan": 0.495,
+						"muq": 0.4076,
+						"mert": 0.6342
+					},
+					"sharesArtist": false,
+					"sameGenre": false
+				}
+			]
+		},
+		{
+			"trackId": "6b301d3b4aa991b80d26eec3",
+			"genre": "Music",
+			"candidates": [
+				{
+					"trackId": "6ae682cf186332026bce976e",
+					"sources": [
+						"station"
+					],
+					"percentiles": {
+						"effnet": 0.9404,
+						"maest": 0.9066,
+						"clap": 0.7992,
+						"mulan": 0.8588,
+						"muq": 0.4553,
+						"mert": 0.7853
+					},
+					"sharesArtist": false,
+					"sameGenre": true
+				},
+				{
+					"trackId": "6b301d4b4aa991b80d26eec5",
+					"sources": [
+						"muq"
+					],
+					"percentiles": {
+						"effnet": 0.0278,
+						"maest": 0.0179,
+						"clap": 0.0119,
+						"mulan": 0.1233,
+						"muq": 0.004,
+						"mert": 0.006
+					},
+					"sharesArtist": false,
+					"sameGenre": true
+				},
+				{
+					"trackId": "6ac573de90519a99661da8f0",
+					"sources": [
+						"effnet"
+					],
+					"percentiles": {
+						"effnet": 0.006,
+						"maest": 0.008,
+						"clap": 0.004,
+						"mulan": 0.0159,
+						"muq": 0.002,
+						"mert": 0.0179
+					},
+					"sharesArtist": false,
+					"sameGenre": false
+				}
+			]
+		},
+		{
+			"trackId": "6b3009087aecc85b4ef67359",
+			"genre": "Hip-Hop/Rap",
+			"candidates": [
+				{
+					"trackId": "6b188ee27aecc85b4ef671a2",
+					"sources": [
+						"station"
+					],
+					"percentiles": {
+						"effnet": 0.2769,
+						"maest": 0.1335,
+						"clap": 0.012,
+						"mulan": 0.259,
+						"muq": 0.508,
+						"mert": 0.2331
+					},
+					"sharesArtist": false,
+					"sameGenre": true
+				},
+				{
+					"trackId": "6b3009517aecc85b4ef6735d",
+					"sources": [
+						"muq"
+					],
+					"percentiles": {
+						"effnet": 0.0319,
+						"maest": 0.01,
+						"clap": 0.0159,
+						"mulan": 0.0418,
+						"muq": 0.006,
+						"mert": 0.0159
+					},
+					"sharesArtist": false,
+					"sameGenre": true
+				},
+				{
+					"trackId": "6b300c1c7aecc85b4ef67364",
+					"sources": [
+						"mert"
+					],
+					"percentiles": {
+						"effnet": 0.008,
+						"maest": 0.002,
+						"clap": 0.002,
+						"mulan": 0.008,
+						"muq": 0.0159,
+						"mert": 0.002
+					},
+					"sharesArtist": false,
+					"sameGenre": true
+				}
+			]
+		},
+		{
+			"trackId": "6b3130723919dcc0c914f4ad",
+			"genre": "Pop",
+			"candidates": [
+				{
+					"trackId": "6b31a17dccea3517b83b963a",
+					"sources": [
+						"muq"
+					],
+					"percentiles": {
+						"effnet": 0.1948,
+						"maest": 0.0537,
+						"clap": 0.0577,
+						"mulan": 0.004,
+						"muq": 0.002,
+						"mert": 0.1312
+					},
+					"sharesArtist": false,
+					"sameGenre": false
+				},
+				{
+					"trackId": "6b31a2845a0e3675da28fafb",
+					"sources": [
+						"mert"
+					],
+					"percentiles": {
+						"effnet": 0.169,
+						"maest": 0.0417,
+						"clap": 0.0338,
+						"mulan": 0.0934,
+						"muq": 0.0378,
+						"mert": 0.002
+					},
+					"sharesArtist": false,
+					"sameGenre": false
+				},
+				{
+					"trackId": "6b31ab685a0e3675da28fb60",
+					"sources": [
+						"maest"
+					],
+					"percentiles": {
+						"effnet": 0.0318,
+						"maest": 0.002,
+						"clap": 0.0994,
+						"mulan": 0.0596,
+						"muq": 0.1074,
+						"mert": 0.1571
+					},
+					"sharesArtist": false,
+					"sameGenre": false
+				}
+			]
+		},
+		{
+			"trackId": "6ade8d89186332026bce9651",
+			"genre": "Pop",
+			"candidates": [
+				{
+					"trackId": "6ac44e120266ba6ba25bd5d1",
+					"sources": [],
+					"percentiles": {
+						"effnet": 0.1471,
+						"maest": 0.1988,
+						"clap": 0.3181,
+						"mulan": 0.0338,
+						"muq": 0.0954,
+						"mert": 0.0139
+					},
+					"sharesArtist": false,
+					"sameGenre": false
+				},
+				{
+					"trackId": "6ade8d05186332026bce9644",
+					"sources": [],
+					"percentiles": {
+						"effnet": 0.5686,
+						"maest": 0.0795,
+						"clap": 0.3002,
+						"mulan": 0.4135,
+						"muq": 0.34,
+						"mert": 0.0954
+					},
+					"sharesArtist": true,
+					"sameGenre": true
+				},
+				{
+					"trackId": "6ae95e48d780687847c037e9",
+					"sources": [],
+					"percentiles": {
+						"effnet": 0.6064,
+						"maest": 0.7674,
+						"clap": 0.6938,
+						"mulan": 0.67,
+						"muq": 0.6799,
+						"mert": 0.9423
+					},
+					"sharesArtist": false,
+					"sameGenre": false
+				}
+			]
+		},
+		{
+			"trackId": "6b3012ef0eac008d86f30952",
+			"genre": "Alternative",
+			"candidates": [
+				{
+					"trackId": "6b188f627aecc85b4ef671a7",
+					"sources": [
+						"clap"
+					],
+					"percentiles": {
+						"effnet": 0.0099,
+						"maest": 0.002,
+						"clap": 0.004,
+						"mulan": 0.0636,
+						"muq": 0.0517,
+						"mert": 0.008
+					},
+					"sharesArtist": false,
+					"sameGenre": false
+				},
+				{
+					"trackId": "6ade8fa3186332026bce967f",
+					"sources": [
+						"mert"
+					],
+					"percentiles": {
+						"effnet": 0.0755,
+						"maest": 0.0239,
+						"clap": 0.0099,
+						"mulan": 0.0199,
+						"muq": 0.0477,
+						"mert": 0.006
+					},
+					"sharesArtist": false,
+					"sameGenre": false
+				},
+				{
+					"trackId": "6ac91b3698d8ea44143c4f32",
+					"sources": [
+						"effnet"
+					],
+					"percentiles": {
+						"effnet": 0.006,
+						"maest": 0.0179,
+						"clap": 0.0258,
+						"mulan": 0.1113,
+						"muq": 0.006,
+						"mert": 0.002
+					},
+					"sharesArtist": false,
+					"sameGenre": true
+				}
+			]
+		},
+		{
+			"trackId": "6b1b47d87aecc85b4ef67283",
+			"genre": "Pop",
+			"candidates": [
+				{
+					"trackId": "6ade91fc186332026bce969a",
+					"sources": [
+						"maest"
+					],
+					"percentiles": {
+						"effnet": 0.0537,
+						"maest": 0.0199,
+						"clap": 0.173,
+						"mulan": 0.1133,
+						"muq": 0.2684,
+						"mert": 0.1392
+					},
+					"sharesArtist": false,
+					"sameGenre": true
+				},
+				{
+					"trackId": "6ae682ca186332026bce976b",
+					"sources": [
+						"station"
+					],
+					"percentiles": {
+						"effnet": 0.2306,
+						"maest": 0.7296,
+						"clap": 0.4851,
+						"mulan": 0.1312,
+						"muq": 0.7117,
+						"mert": 0.1948
+					},
+					"sharesArtist": false,
+					"sameGenre": true
+				},
+				{
+					"trackId": "6ade8c53186332026bce9631",
+					"sources": [
+						"mulan"
+					],
+					"percentiles": {
+						"effnet": 0.0258,
+						"maest": 0.0716,
+						"clap": 0.0437,
+						"mulan": 0.004,
+						"muq": 0.0457,
+						"mert": 0.0457
+					},
+					"sharesArtist": false,
+					"sameGenre": false
+				}
+			]
+		},
+		{
+			"trackId": "6ae80ef0d8f4f59e810bdfc7",
+			"genre": "Pop",
+			"candidates": [
+				{
+					"trackId": "6ade958f186332026bce96eb",
+					"sources": [],
+					"percentiles": {
+						"effnet": 0.0378,
+						"maest": 0.0119,
+						"clap": 0.4235,
+						"mulan": 0.1809,
+						"muq": 0.0994,
+						"mert": 0.3698
+					},
+					"sharesArtist": true,
+					"sameGenre": true
+				},
+				{
+					"trackId": "6b188f4c7aecc85b4ef671a3",
+					"sources": [],
+					"percentiles": {
+						"effnet": 0.6461,
+						"maest": 0.5924,
+						"clap": 0.7117,
+						"mulan": 0.7018,
+						"muq": 0.3797,
+						"mert": 0.2425
+					},
+					"sharesArtist": false,
+					"sameGenre": false
+				},
+				{
+					"trackId": "6b3130fd3919dcc0c914f4b9",
+					"sources": [],
+					"percentiles": {
+						"effnet": 0.0219,
+						"maest": 0.0139,
+						"clap": 0.0159,
+						"mulan": 0.0497,
+						"muq": 0.1113,
+						"mert": 0.1093
+					},
+					"sharesArtist": false,
+					"sameGenre": true
+				}
+			]
+		},
+		{
+			"trackId": "6b3013e7e71e3a5cbeffcb54",
+			"genre": "Pop",
+			"candidates": [
+				{
+					"trackId": "6b31359e3919dcc0c914f507",
+					"sources": [],
+					"percentiles": {
+						"effnet": 0.0577,
+						"maest": 0.0159,
+						"clap": 0.0537,
+						"mulan": 0.0219,
+						"muq": 0.0298,
+						"mert": 0.004
+					},
+					"sharesArtist": false,
+					"sameGenre": true
+				},
+				{
+					"trackId": "6ade8c42186332026bce962d",
+					"sources": [],
+					"percentiles": {
+						"effnet": 0.008,
+						"maest": 0.002,
+						"clap": 0.002,
+						"mulan": 0.006,
+						"muq": 0.0278,
+						"mert": 0.006
+					},
+					"sharesArtist": true,
+					"sameGenre": true
+				},
+				{
+					"trackId": "6ac92e2998d8ea44143c4f4a",
+					"sources": [],
+					"percentiles": {
+						"effnet": 0.8907,
+						"maest": 0.6799,
+						"clap": 0.3837,
+						"mulan": 0.7654,
+						"muq": 0.5924,
+						"mert": 0.6918
+					},
+					"sharesArtist": false,
+					"sameGenre": false
+				}
+			]
+		},
+		{
+			"trackId": "6ade8c6b186332026bce9634",
+			"genre": "Alternative",
+			"candidates": [
+				{
+					"trackId": "6ae959ffd780687847c037ad",
+					"sources": [
+						"maest"
+					],
+					"percentiles": {
+						"effnet": 0.0775,
+						"maest": 0.0139,
+						"clap": 0.0318,
+						"mulan": 0.1233,
+						"muq": 0.0278,
+						"mert": 0.008
+					},
+					"sharesArtist": false,
+					"sameGenre": false
+				},
+				{
+					"trackId": "6b3014f6e71e3a5cbeffcb67",
+					"sources": [
+						"clap"
+					],
+					"percentiles": {
+						"effnet": 0.0119,
+						"maest": 0.0219,
+						"clap": 0.006,
+						"mulan": 0.161,
+						"muq": 0.0099,
+						"mert": 0.0795
+					},
+					"sharesArtist": false,
+					"sameGenre": false
+				},
+				{
+					"trackId": "6ae95d81d780687847c037db",
+					"sources": [
+						"effnet"
+					],
+					"percentiles": {
+						"effnet": 0.006,
+						"maest": 0.0258,
+						"clap": 0.1034,
+						"mulan": 0.0676,
+						"muq": 0.0119,
+						"mert": 0.0278
+					},
+					"sharesArtist": false,
+					"sameGenre": false
+				}
+			]
+		},
+		{
+			"trackId": "6ade8bc3186332026bce9620",
+			"genre": "Singer/Songwriter",
+			"candidates": [
+				{
+					"trackId": "6ade926c186332026bce96a3",
+					"sources": [
+						"muq"
+					],
+					"percentiles": {
+						"effnet": 0.0417,
+						"maest": 0.0119,
+						"clap": 0.2644,
+						"mulan": 0.2962,
+						"muq": 0.002,
+						"mert": 0.0417
+					},
+					"sharesArtist": false,
+					"sameGenre": false
+				},
+				{
+					"trackId": "6ade9440186332026bce96c3",
+					"sources": [
+						"mulan"
+					],
+					"percentiles": {
+						"effnet": 0.006,
+						"maest": 0.0179,
+						"clap": 0.006,
+						"mulan": 0.006,
+						"muq": 0.0159,
+						"mert": 0.0596
+					},
+					"sharesArtist": false,
+					"sameGenre": false
+				},
+				{
+					"trackId": "6ade8e7e186332026bce966c",
+					"sources": [
+						"clap"
+					],
+					"percentiles": {
+						"effnet": 0.002,
+						"maest": 0.006,
+						"clap": 0.004,
+						"mulan": 0.008,
+						"muq": 0.0616,
+						"mert": 0.0755
+					},
+					"sharesArtist": false,
+					"sameGenre": false
+				}
+			]
+		},
+		{
+			"trackId": "6b18976b7aecc85b4ef671ee",
+			"genre": "Pop",
+			"candidates": [
+				{
+					"trackId": "6ae6840b186332026bce97a9",
+					"sources": [
+						"maest"
+					],
+					"percentiles": {
+						"effnet": 0.1074,
+						"maest": 0.004,
+						"clap": 0.0755,
+						"mulan": 0.2922,
+						"muq": 0.0159,
+						"mert": 0.1352
+					},
+					"sharesArtist": false,
+					"sameGenre": true
+				},
+				{
+					"trackId": "6b3013a2cda0fc2b393b1f63",
+					"sources": [
+						"clap"
+					],
+					"percentiles": {
+						"effnet": 0.2505,
+						"maest": 0.1074,
+						"clap": 0.006,
+						"mulan": 0.0755,
+						"muq": 0.1352,
+						"mert": 0.4553
+					},
+					"sharesArtist": false,
+					"sameGenre": false
+				},
+				{
+					"trackId": "6b31348e3919dcc0c914f4f0",
+					"sources": [
+						"mert"
+					],
+					"percentiles": {
+						"effnet": 0.0497,
+						"maest": 0.0139,
+						"clap": 0.0974,
+						"mulan": 0.1809,
+						"muq": 0.0517,
+						"mert": 0.006
+					},
+					"sharesArtist": false,
+					"sameGenre": true
+				}
+			]
+		},
+		{
+			"trackId": "6b3131b83919dcc0c914f4cb",
+			"genre": "Dance",
+			"candidates": [
+				{
+					"trackId": "6ade8487186332026bce95db",
+					"sources": [
+						"muq"
+					],
+					"percentiles": {
+						"effnet": 0.1431,
+						"maest": 0.0099,
+						"clap": 0.1889,
+						"mulan": 0.1928,
+						"muq": 0.006,
+						"mert": 0.0855
+					},
+					"sharesArtist": false,
+					"sameGenre": false
+				},
+				{
+					"trackId": "6b3134f33919dcc0c914f4fb",
+					"sources": [
+						"effnet"
+					],
+					"percentiles": {
+						"effnet": 0.002,
+						"maest": 0.002,
+						"clap": 0.0875,
+						"mulan": 0.008,
+						"muq": 0.0239,
+						"mert": 0.0755
+					},
+					"sharesArtist": false,
+					"sameGenre": true
+				},
+				{
+					"trackId": "6ade84f9186332026bce95e7",
+					"sources": [
+						"maest"
+					],
+					"percentiles": {
+						"effnet": 0.336,
+						"maest": 0.006,
+						"clap": 0.0577,
+						"mulan": 0.2187,
+						"muq": 0.662,
+						"mert": 0.2266
+					},
+					"sharesArtist": false,
+					"sameGenre": false
+				}
+			]
+		},
+		{
+			"trackId": "6ade92d1186332026bce96a9",
+			"genre": "Alternative",
+			"candidates": [
+				{
+					"trackId": "6b300fc37aecc85b4ef67371",
+					"sources": [],
+					"percentiles": {
+						"effnet": 0.334,
+						"maest": 0.7336,
+						"clap": 0.4235,
+						"mulan": 0.3757,
+						"muq": 0.4612,
+						"mert": 0.1054
+					},
+					"sharesArtist": false,
+					"sameGenre": false
+				},
+				{
+					"trackId": "6b31948accea3517b83b95b7",
+					"sources": [],
+					"percentiles": {
+						"effnet": 0.0437,
+						"maest": 0.0159,
+						"clap": 0.0398,
+						"mulan": 0.0159,
+						"muq": 0.0119,
+						"mert": 0.1889
+					},
+					"sharesArtist": false,
+					"sameGenre": false
+				},
+				{
+					"trackId": "6ade924e186332026bce96a1",
+					"sources": [],
+					"percentiles": {
+						"effnet": 0.002,
+						"maest": 0.002,
+						"clap": 0.002,
+						"mulan": 0.004,
+						"muq": 0.006,
+						"mert": 0.002
+					},
+					"sharesArtist": true,
+					"sameGenre": true
+				}
+			]
+		},
+		{
+			"trackId": "6abc4cad61787b48e5f3a5df",
+			"genre": "Alternative",
+			"candidates": [
+				{
+					"trackId": "6ac928ed98d8ea44143c4f3a",
+					"sources": [
+						"muq"
+					],
+					"percentiles": {
+						"effnet": 0.4612,
+						"maest": 0.1789,
+						"clap": 0.7256,
+						"mulan": 0.0358,
+						"muq": 0.002,
+						"mert": 0.1074
+					},
+					"sharesArtist": false,
+					"sameGenre": false
+				},
+				{
+					"trackId": "6b31ab385a0e3675da28fb5d",
+					"sources": [
+						"clap"
+					],
+					"percentiles": {
+						"effnet": 0.0139,
+						"maest": 0.004,
+						"clap": 0.002,
+						"mulan": 0.0179,
+						"muq": 0.4414,
+						"mert": 0.2147
+					},
+					"sharesArtist": false,
+					"sameGenre": false
+				},
+				{
+					"trackId": "6ada8eb1df40aa9d634d5aba",
+					"sources": [
+						"station"
+					],
+					"percentiles": {
+						"effnet": 0.6044,
+						"maest": 0.8946,
+						"clap": 0.662,
+						"mulan": 0.2028,
+						"muq": 0.7714,
+						"mert": 0.3082
+					},
+					"sharesArtist": false,
+					"sameGenre": true
+				}
+			]
+		},
+		{
+			"trackId": "6ab8276c5353e726321cfb41",
+			"genre": "Hip-Hop/Rap",
+			"candidates": [
+				{
+					"trackId": "6ab6df3a5353e726321cf372",
+					"sources": [
+						"clap"
+					],
+					"percentiles": {
+						"effnet": 0.2525,
+						"maest": 0.169,
+						"clap": 0.002,
+						"mulan": 0.1193,
+						"muq": 0.3141,
+						"mert": 0.2505
+					},
+					"sharesArtist": false,
+					"sameGenre": true
+				},
+				{
+					"trackId": "6b1892c47aecc85b4ef671ca",
+					"sources": [
+						"mert"
+					],
+					"percentiles": {
+						"effnet": 0.0159,
+						"maest": 0.006,
+						"clap": 0.0378,
+						"mulan": 0.2286,
+						"muq": 0.1193,
+						"mert": 0.004
+					},
+					"sharesArtist": false,
+					"sameGenre": true
+				},
+				{
+					"trackId": "6ab6e0f45353e726321cf482",
+					"sources": [
+						"station"
+					],
+					"percentiles": {
+						"effnet": 0.3837,
+						"maest": 0.2783,
+						"clap": 0.3121,
+						"mulan": 0.1332,
+						"muq": 0.3837,
+						"mert": 0.4394
+					},
+					"sharesArtist": false,
+					"sameGenre": true
+				}
+			]
+		},
+		{
+			"trackId": "6ade9576186332026bce96e8",
+			"genre": "Pop",
+			"candidates": [
+				{
+					"trackId": "6ac2f0b9227eb324965c6376",
+					"sources": [
+						"mulan"
+					],
+					"percentiles": {
+						"effnet": 0.1332,
+						"maest": 0.0736,
+						"clap": 0.0696,
+						"mulan": 0.002,
+						"muq": 0.2545,
+						"mert": 0.66
+					},
+					"sharesArtist": false,
+					"sameGenre": true
+				},
+				{
+					"trackId": "6ade8f8d186332026bce967b",
+					"sources": [
+						"muq"
+					],
+					"percentiles": {
+						"effnet": 0.0616,
+						"maest": 0.0676,
+						"clap": 0.1988,
+						"mulan": 0.1988,
+						"muq": 0.004,
+						"mert": 0.5686
+					},
+					"sharesArtist": false,
+					"sameGenre": true
+				},
+				{
+					"trackId": "6acd5f8ff17f7f60289be5d5",
+					"sources": [
+						"clap"
+					],
+					"percentiles": {
+						"effnet": 0.171,
+						"maest": 0.1173,
+						"clap": 0.006,
+						"mulan": 0.2644,
+						"muq": 0.4553,
+						"mert": 0.165
+					},
+					"sharesArtist": false,
+					"sameGenre": false
+				}
+			]
+		}
+	]
+}
