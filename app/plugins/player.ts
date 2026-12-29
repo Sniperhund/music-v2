@@ -3,6 +3,7 @@ import { shapeBeatPulse } from "~/utils/beat"
 import { applyEqualizer } from "~/utils/equalizer"
 import { activeEqBands } from "#shared/utils/settings"
 import { HEARD_FULLY_SHARE, type ListenContext, type PlaySource } from "#shared/utils/activity"
+import { coveredSeconds, createMeter, MAX_INTERVALS, MAX_REPEATS, measure, type Interval, type Meter } from "#shared/utils/coverage"
 import { deviceContext, postActivity, postRecommendationEvent, sourceFromPath } from "~/utils/activity"
 
 export default defineNuxtPlugin((nuxtApp) => {
@@ -146,8 +147,8 @@ export default defineNuxtPlugin((nuxtApp) => {
 		recommendationId?: string
 		context: ListenContext
 		startedAt: Date | null
-		lastPosition: number
-		seconds: number
+		// Time heard and which parts of the song.
+		meter: Meter
 		completed: boolean
 		ended: boolean
 		saved: boolean
@@ -162,6 +163,7 @@ export default defineNuxtPlugin((nuxtApp) => {
 		sessionId: string
 		trackId: string
 		seconds: number
+		heard?: Interval[]
 		startedAt: string
 		recommendationId?: string
 	}
@@ -219,7 +221,8 @@ export default defineNuxtPlugin((nuxtApp) => {
 								...listen.context,
 								sessionId: listen.sessionId,
 								trackId: listen.track._id,
-								seconds: listen.seconds,
+								seconds: listen.meter.seconds,
+								heard: listen.meter.heard.slice(0, MAX_INTERVALS),
 								startedAt: listen.startedAt.toISOString(),
 								recommendationId: listen.recommendationId,
 							}
@@ -675,8 +678,7 @@ export default defineNuxtPlugin((nuxtApp) => {
 				intent: resumed ? resumed.intent : pendingIntent,
 			},
 			startedAt: resumed ? new Date(resumed.startedAt) : null,
-			lastPosition: 0,
-			seconds: resumed?.seconds ?? 0,
+			meter: createMeter(resumed?.seconds, resumed?.heard),
 			completed: false,
 			ended: false,
 			saved: false,
@@ -687,12 +689,35 @@ export default defineNuxtPlugin((nuxtApp) => {
 		}
 	}
 
+	const mediaNode = (howl: Howl) => (howl as HowlWithMediaNode)._sounds?.[0]?._node as HTMLMediaElement | undefined
+
 	const accumulateListen = (current: Listen) => {
-		const position = current.sound.seek() as number
-		const positionDelta = position - current.lastPosition
-		current.lastPosition = position
-		// Ignore seeks and position jumps; only count small forward playback steps.
-		if (positionDelta > 0 && positionDelta <= 2) current.seconds += positionDelta
+		const node = mediaNode(current.sound)
+		// Mid-seek the position is already the new one.
+		if (node?.seeking) return
+		measure(current.meter, node ? node.currentTime : current.sound.seek() as number, performance.now(), node?.playbackRate)
+	}
+
+	// The audio element reports its own progress even when a hidden tab's timers are slowed down.
+	// Howler reuses elements, so each is wired once and speaks for whichever listen owns it.
+	const watchedNodes = new WeakSet<HTMLMediaElement>()
+	const watchPlayback = (howl: Howl) => {
+		const node = mediaNode(howl)
+		if (!node || watchedNodes.has(node)) return
+		watchedNodes.add(node)
+		const owned = () => (listen && mediaNode(listen.sound) === node ? listen : null)
+		node.addEventListener("timeupdate", () => {
+			if (owned()) trackListeningProgress()
+		})
+		// Nothing between here and where playback resumes was heard.
+		node.addEventListener("seeking", () => {
+			const current = owned()
+			if (current) current.meter.anchor = null
+		})
+		node.addEventListener("seeked", () => {
+			const current = owned()
+			if (current?.startedAt) accumulateListen(current)
+		})
 	}
 
 	// Goes up as each song is first counted, so open summaries can refresh.
@@ -702,8 +727,8 @@ export default defineNuxtPlugin((nuxtApp) => {
 
 	const countsAsPlay = (current: Listen) => {
 		if (current.saved) return true
-		if (current.completed) return current.seconds > 0
-		return current.seconds >= Math.min(30, listenDuration(current) * 0.3) + 1
+		if (current.completed) return current.meter.seconds > 0
+		return current.meter.seconds >= Math.min(30, listenDuration(current) * 0.3) + 1
 	}
 
 	const sendListen = (current: Listen, endReason?: ListenContext["endReason"], immediately = false) => {
@@ -714,7 +739,8 @@ export default defineNuxtPlugin((nuxtApp) => {
 			trackId: current.track._id,
 			recommendationId: current.recommendationId,
 			startedAt: current.startedAt.toISOString(),
-			listenedSeconds: Math.min(current.seconds, listenDuration(current)),
+			listenedSeconds: Math.min(current.meter.seconds, listenDuration(current) * MAX_REPEATS),
+			coveredSeconds: Math.min(coveredSeconds(current.meter.heard), listenDuration(current)),
 			completed: current.completed,
 			endReason,
 			shuffle: shuffled,
@@ -744,7 +770,7 @@ export default defineNuxtPlugin((nuxtApp) => {
 	// The server decides whether it is time to ask.
 	const maybeAskAbout = async (current: Listen) => {
 		if (current.ratingChecked || !useAuth().authenticated.value) return
-		if (current.seconds < listenDuration(current) * HEARD_FULLY_SHARE) return
+		if (coveredSeconds(current.meter.heard) < listenDuration(current) * HEARD_FULLY_SHARE) return
 		current.ratingChecked = true
 		const endedWhenAsked = endedListens
 		try {
@@ -764,7 +790,8 @@ export default defineNuxtPlugin((nuxtApp) => {
 		if (!current || current.sound !== toRaw(sound.value) || !current.sound.playing()) return
 		if (!current.startedAt) {
 			current.startedAt = new Date()
-			current.lastPosition = current.sound.seek() as number
+			current.meter.anchor = null
+			accumulateListen(current)
 			if (current.recommendationId) postRecommendationEvent(current.recommendationId, "started", current.sessionId)
 			return
 		}
@@ -791,7 +818,7 @@ export default defineNuxtPlugin((nuxtApp) => {
 		ratingPrompt.value = null
 		if (current.startedAt) accumulateListen(current)
 		// Seeking to the end is not hearing a song.
-		if (reason === "finished" && current.seconds >= listenDuration(current) * HEARD_FULLY_SHARE) current.completed = true
+		if (reason === "finished" && coveredSeconds(current.meter.heard) >= listenDuration(current) * HEARD_FULLY_SHARE) current.completed = true
 		// A repeat cut short does not undo that the track was heard to the end.
 		const endReason = current.completed ? "finished" : reason
 		if (reason === "finished") void maybeAskAbout(current)
@@ -813,7 +840,7 @@ export default defineNuxtPlugin((nuxtApp) => {
 			trackId: current.track._id,
 			recommendationId: current.recommendationId,
 			sessionId: current.sessionId,
-			listenedSeconds: current.seconds,
+			listenedSeconds: current.meter.seconds,
 			endReason,
 			shuffle: shuffled,
 			repeat: repeat.value || repeatOnce.value,
@@ -923,6 +950,7 @@ export default defineNuxtPlugin((nuxtApp) => {
 					navigator.mediaSession.playbackState = "none"
 			},
 			onplay: () => {
+				watchPlayback(newSound)
 				isPlaying.value = true
 				// The settings request made before sign-in fails, so retry here.
 				if (!userSettingsLoaded.value) void refreshUserSettings()
@@ -941,8 +969,10 @@ export default defineNuxtPlugin((nuxtApp) => {
 					navigator.mediaSession.playbackState = "paused"
 			},
 			onseek: () => {
-				if (listen?.sound === newSound)
-					listen.lastPosition = newSound.seek() as number
+				if (listen?.sound !== newSound) return
+				// Start measuring again from here.
+				listen.meter.anchor = null
+				accumulateListen(listen)
 			},
 		})
 

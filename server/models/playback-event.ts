@@ -7,7 +7,10 @@ const playbackEventSchema = new Schema({
 	sessionId: { type: String, required: true },
 	trackId: { type: Schema.Types.ObjectId, ref: "Track", required: true },
 	startedAt: { type: Date, required: true },
+	// Time spent listening, repeats included.
 	listenedSeconds: { type: Number, required: true, min: 0 },
+	// How much of the song was heard, each part once. Absent on plays recorded before this was measured.
+	coveredSeconds: { type: Number, min: 0 },
 	completed: { type: Boolean, required: true, default: false },
 	...listenContextFields,
 })

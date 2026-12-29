@@ -5,6 +5,7 @@ export interface ListenedPlay {
 	startedAt: Date
 	listenedSeconds: number
 	completed?: boolean
+	coveredSeconds?: number
 	utcOffsetMinutes?: number
 	source?: { type: ListeningHabits["sources"][number]["type"] }
 	device?: ListeningHabits["devices"][number]["type"]
@@ -115,7 +116,7 @@ export function summarizeListening({ plays, skips, artistsByTrack, range, now, u
 	const habits: ListeningHabits = {
 		sources: tally(current.flatMap((play) => (play.source ? [play.source.type] : []))).map(([type, count]) => ({ type, count })),
 		devices: tally(current.flatMap((play) => (play.device ? [play.device] : []))).map(([type, count]) => ({ type, count })),
-		finished: current.filter((play) => play.completed || play.endReason === "finished").length,
+		finished: current.filter((play) => play.completed || (play.coveredSeconds === undefined && play.endReason === "finished")).length,
 		skipped: current.filter((play) => !play.completed && play.endReason === "skipped").length + earlySkips.length,
 		favouriteHour: [...hours].sort((a, b) => b[1] - a[1])[0]?.[0] ?? null,
 	}

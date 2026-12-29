@@ -135,7 +135,7 @@ function operationSpec(operation: ApiOperation) {
 				: operation.path === "/user/password"
 					? { type: "object", required: ["currentPassword", "newPassword"], properties: { currentPassword: { type: "string", minLength: 8 }, newPassword: { type: "string", minLength: 8 } } }
 				: operation.path === "/user/playback-events"
-					? { type: "object", required: ["sessionId", "trackId", "startedAt", "listenedSeconds"], properties: { sessionId: { type: "string" }, trackId: { type: "string" }, startedAt: { type: "string", format: "date-time" }, listenedSeconds: { type: "number" }, completed: { type: "boolean" } }, additionalProperties: true, description: "Also accepts the context fields in shared/utils/activity.ts." }
+					? { type: "object", required: ["sessionId", "trackId", "startedAt", "listenedSeconds"], properties: { sessionId: { type: "string" }, trackId: { type: "string" }, startedAt: { type: "string", format: "date-time" }, listenedSeconds: { type: "number" }, coveredSeconds: { type: "number" }, completed: { type: "boolean" } }, additionalProperties: true, description: "Also accepts the context fields in shared/utils/activity.ts." }
 				: operation.path === "/user/activity"
 					? { type: "object", required: ["type"], properties: { type: { type: "string" } }, additionalProperties: true, description: "Fields depend on the type; see shared/utils/activity.ts." }
 				: operation.path === "/user/settings"

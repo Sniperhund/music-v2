@@ -1,5 +1,6 @@
 import mongoose from "mongoose"
 import { parseListenContext } from "#server/utils/activity"
+import { parseIntervals } from "#shared/utils/coverage"
 
 const isShortText = (value: unknown): value is string => typeof value === "string" && value.length >= 1 && value.length <= 100
 const isId = (value: unknown): value is string => typeof value === "string" && mongoose.isValidObjectId(value)
@@ -17,6 +18,7 @@ export function parseHandoffListen(value: unknown) {
 		sessionId: listen.sessionId,
 		trackId: listen.trackId,
 		seconds,
+		heard: parseIntervals(listen.heard),
 		startedAt,
 		source,
 		intent,

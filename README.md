@@ -27,3 +27,11 @@ Run the app at <http://localhost:3000>:
 ```sh
 bun run dev
 ```
+
+## Tests
+
+```sh
+bun run test
+```
+
+Database tests use a temporary `mongod`, never the configured database.

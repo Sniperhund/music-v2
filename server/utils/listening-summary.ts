@@ -31,7 +31,7 @@ export async function getListeningSummary(event: H3Event, userId: unknown) {
 			.lean<{ createdAt?: Date; savedTracks?: unknown[]; likedTracks?: unknown[]; dislikedTracks?: unknown[] }>(),
 		PlaybackEvent.find({ userId })
 			.sort({ startedAt: 1 })
-			.select("-_id trackId startedAt listenedSeconds completed utcOffsetMinutes source.type device endReason")
+			.select("-_id trackId startedAt listenedSeconds coveredSeconds completed utcOffsetMinutes source.type device endReason")
 			.lean<Array<Omit<ListenedPlay, "trackId"> & { trackId: unknown }>>(),
 		UserActivity.find({ userId, type: "skip" }).select("-_id at endReason utcOffsetMinutes").lean<SkippedPlay[]>(),
 	])

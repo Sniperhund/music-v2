@@ -8,6 +8,7 @@ import { defineAuthenticatedEventHandler, requireAuthenticatedUser } from "#serv
 import { validationResponse } from "#server/utils/api-validation"
 import { updateRecommendation } from "#server/utils/recommendations"
 import { HEARD_FULLY_SHARE } from "#shared/utils/activity"
+import { MAX_REPEATS } from "#shared/utils/coverage"
 
 export default defineAuthenticatedEventHandler(async (event) => {
 	const user = await requireAuthenticatedUser(event)
@@ -21,6 +22,7 @@ export default defineAuthenticatedEventHandler(async (event) => {
 		!mongoose.isValidObjectId(body.trackId) ||
 		!Number.isFinite(body.listenedSeconds) ||
 		body.listenedSeconds <= 0 ||
+		(body.coveredSeconds !== undefined && (!Number.isFinite(body.coveredSeconds) || body.coveredSeconds < 0)) ||
 		(body.completed !== undefined && typeof body.completed !== "boolean") ||
 		typeof body.startedAt !== "string" ||
 		!Number.isFinite(Date.parse(body.startedAt))
@@ -29,10 +31,16 @@ export default defineAuthenticatedEventHandler(async (event) => {
 	const track = await Track.findById(body.trackId).select("durationInSeconds")
 	if (!track) return validationResponse(event, "Track does not exist")
 	const durationMismatchToleranceSeconds = 1
-	if (body.listenedSeconds > track.durationInSeconds + durationMismatchToleranceSeconds) {
+	// Time spent listening, which repeats can take past the song's length.
+	const limit = track.durationInSeconds * MAX_REPEATS
+	if (body.listenedSeconds > limit + durationMismatchToleranceSeconds) {
 		return validationResponse(event, "Listened time exceeds track duration")
 	}
-	const listenedSeconds = Math.min(body.listenedSeconds, track.durationInSeconds)
+	const listenedSeconds = Math.min(body.listenedSeconds, limit)
+	// How much of the song was heard. Older clients send none.
+	const coveredSeconds = body.coveredSeconds === undefined
+		? undefined
+		: Math.min(body.coveredSeconds, track.durationInSeconds, listenedSeconds + durationMismatchToleranceSeconds)
 	const minimumListenedSeconds = Math.min(30, track.durationInSeconds * 0.3)
 	const existingEvent = await PlaybackEvent.exists({
 		userId: user._id,
@@ -44,7 +52,7 @@ export default defineAuthenticatedEventHandler(async (event) => {
 	}
 
 	// Reaching the end is not enough: the client may have sought there.
-	const completed = body.completed === true && listenedSeconds >= track.durationInSeconds * HEARD_FULLY_SHARE
+	const completed = body.completed === true && (coveredSeconds ?? listenedSeconds) >= track.durationInSeconds * HEARD_FULLY_SHARE
 
 	// Where and how the play started is fixed; how it ended is only known later.
 	const { endReason, shuffle, repeat, ...startContext } = parseListenContext(body)
@@ -53,7 +61,7 @@ export default defineAuthenticatedEventHandler(async (event) => {
 	if (shuffle !== undefined) latest.shuffle = shuffle
 	if (repeat !== undefined) latest.repeat = repeat
 	const update: Record<string, unknown> = {
-		$max: { listenedSeconds },
+		$max: { listenedSeconds, ...(coveredSeconds === undefined ? {} : { coveredSeconds }) },
 		$setOnInsert: {
 			userId: user._id,
 			sessionId: body.sessionId,
