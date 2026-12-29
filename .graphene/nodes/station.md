@@ -16,6 +16,7 @@ last_commit: 7946430
 edges:
   - to: player type: depends_on reason: playStation, refill and station-mode flag live in the player plugin
   - to: playback-history type: depends_on reason: taste comes from PlaybackEvent; handoff stores the station flag
+  - to: audio-intelligence type: depends_on reason: untried and fallback weights are multiplied by the audio factor
 ---
 
 - Station mode is ended by player clear() (so every playAlbum* path) and by syncPartySnapshot. Code that replaces the queue but should stay in the station must pass playAlbumAtIndex(..., { keepStation: true }), as Queue.vue does. <!-- id:8b16 -->
@@ -30,3 +31,4 @@ edges:
 - utils/station-catalogue.ts caches playable tracks for 60s; any endpoint that deletes, moves or re-verifies tracks or albums must call invalidateStationCatalogue(). The cached maps are shared, so station.ts copies before removing disliked songs. <!-- id:e177 -->
 - Benchmark 2026-12-27 (20k tracks, 36k plays, 22k activities): a pick took about 340ms before the catalogue cache and 200ms after; rating-prompt activity lookups went from 86ms to 1ms with the new indexes. The rest of the pick time has not been profiled. <!-- id:e48a -->
 - Station picks are Recommendation documents (server/models/recommendation.ts) with a lifecycle: selected (station.get), queued/started/discarded (POST /user/recommendations/{id}), listened/skipped/rejected. Only started picks count as ignored offers; GET /user/station no longer records an exposure activity, and old exposure rows age out after 14 days. <!-- id:10ba -->
+- pickStationTracks returns {id, context}; context is stored on Recommendation.context. Audio (mode off/compare/on, default compare) only touches untried, fallback and fill weights, about a quarter of picks. <!-- id:9d42 -->

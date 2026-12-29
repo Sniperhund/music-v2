@@ -1,3 +1,4 @@
+import { AudioSettingsDocument } from "#server/models/audio-settings"
 import { ListeningRating } from "#server/models/listening-rating"
 import { Party } from "#server/models/party"
 import { PlaybackEvent } from "#server/models/playback-event"
@@ -14,6 +15,7 @@ export async function deleteUserData(userId: unknown) {
 		PlaybackHandoff.deleteMany({ userId }),
 		Recommendation.deleteMany({ userId }),
 		ListeningRating.deleteMany({ userId }),
+		AudioSettingsDocument.updateMany({}, { $pull: { overrides: { userId } } }),
 		Playlist.deleteMany({ owner: userId }),
 		Party.deleteMany({ hostId: userId }),
 		Party.updateMany({ memberIds: userId }, { $pull: { memberIds: userId } }),

@@ -21,6 +21,8 @@ const recommendationSchema = new Schema({
 	discardedAt: { type: Date },
 	// The play it turned into, as in PlaybackEvent.sessionId.
 	sessionId: { type: String },
+	// Why it was picked; see PickContext in server/utils/station.ts.
+	context: { type: Schema.Types.Mixed },
 })
 
 recommendationSchema.index({ userId: 1, selectedAt: -1 })
