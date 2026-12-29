@@ -99,6 +99,9 @@ const userMenuItems = computed<DropdownMenuItem[][]>(() => {
 		min-height: 0;
 		flex: 1;
 		overflow-y: auto;
+		// Reaches through the aside's padding, so the scrollbar sits against its border.
+		margin-right: -1.5rem;
+		padding-right: 1.5rem;
 	}
 
 	.user-menu {
@@ -138,6 +141,12 @@ const userMenuItems = computed<DropdownMenuItem[][]>(() => {
 		text-overflow: ellipsis;
 		white-space: nowrap;
 		font-weight: 600;
+	}
+
+	.sidebar-content,
+	& main {
+		scrollbar-width: thin;
+		scrollbar-color: $color-button-hover transparent;
 	}
 
 	& main {
