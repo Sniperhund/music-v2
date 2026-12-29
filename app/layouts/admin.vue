@@ -116,6 +116,20 @@
 			</div>
 
 			<div class="category">
+				<p>Recommendations</p>
+
+				<Button
+					full
+					variant="ghost"
+					to="/admin/audio"
+					type="link"
+					icon-name="lucide:audio-lines"
+				>
+					Audio Analysis
+				</Button>
+			</div>
+
+			<div class="category">
 				<p>Evaluation</p>
 
 				<Button
