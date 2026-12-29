@@ -7,6 +7,7 @@ import { defineAuthenticatedEventHandler, requireAuthenticatedUser } from "../..
 import { parseMongoId, validationResponse } from "../../utils/api-validation"
 import { invalidateStationCatalogue } from "../../utils/station-catalogue"
 import { Track } from "../../models/track"
+import { audioTracksChanged } from "#server/utils/audio/supervisor"
 
 export default defineAuthenticatedEventHandler(async (event) => {
 	await requireAuthenticatedUser(event, true, { allowBearer: true, skipOriginCheck: true })
@@ -84,6 +85,7 @@ export default defineAuthenticatedEventHandler(async (event) => {
 		throw error
 	}
 	invalidateStationCatalogue()
+	audioTracksChanged()
 	if (previousDirectory) await tryDeleteObjectPrefix(event, `${previousDirectory}/`)
 	return track
 })

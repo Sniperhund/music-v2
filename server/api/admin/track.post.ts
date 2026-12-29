@@ -5,6 +5,8 @@ import { prepareAudioUpload } from "../../utils/audio-files"
 import { putObjects, tryDeleteObjectPrefix } from "../../utils/object-storage"
 import { defineAuthenticatedEventHandler, requireAuthenticatedUser } from "../../utils/auth"
 import { Track } from "../../models/track"
+import { audioTracksChanged } from "#server/utils/audio/supervisor"
+import { invalidateStationCatalogue } from "#server/utils/station-catalogue"
 
 export default defineAuthenticatedEventHandler(async (event) => {
 	await requireAuthenticatedUser(event, true, { allowBearer: true, skipOriginCheck: true })
@@ -63,6 +65,8 @@ export default defineAuthenticatedEventHandler(async (event) => {
 			await tryDeleteObjectPrefix(event, `${fileDirectory}/`)
 			throw error
 		}
+		invalidateStationCatalogue()
+		audioTracksChanged()
 		setResponseStatus(event, 201)
 		return track
 	} catch (error) {

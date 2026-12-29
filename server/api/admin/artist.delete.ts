@@ -6,6 +6,7 @@ import { defineAuthenticatedEventHandler, requireAuthenticatedUser } from "../..
 import { parseMongoId, validationResponse } from "../../utils/api-validation"
 import { invalidateStationCatalogue } from "../../utils/station-catalogue"
 import { tryDeleteObject, tryDeleteObjectPrefix } from "../../utils/object-storage"
+import { audioTracksChanged } from "#server/utils/audio/supervisor"
 
 async function findDependents(model: typeof Track | typeof Album, field: string, value: unknown) {
 	return model.find({ [field]: value }).select("_id name").exec()
@@ -47,6 +48,7 @@ export default defineAuthenticatedEventHandler(async (event) => {
 
 	await Artist.findByIdAndDelete(parsedId.value)
 	invalidateStationCatalogue()
+	audioTracksChanged()
 	await tryDeleteObject(event, artist.file)
 	return {}
 })

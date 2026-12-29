@@ -6,6 +6,7 @@ import { defineAuthenticatedEventHandler, requireAuthenticatedUser } from "../..
 import { parseMongoId } from "../../utils/api-validation"
 import { invalidateStationCatalogue } from "../../utils/station-catalogue"
 import { tryDeleteObject, tryDeleteObjectPrefix } from "../../utils/object-storage"
+import { audioTracksChanged } from "#server/utils/audio/supervisor"
 
 export default defineAuthenticatedEventHandler(async (event) => {
 	await requireAuthenticatedUser(event, true, { allowBearer: true, skipOriginCheck: true })
@@ -49,5 +50,6 @@ export default defineAuthenticatedEventHandler(async (event) => {
 
 	await Genre.findByIdAndDelete(parsedId.value)
 	invalidateStationCatalogue()
+	audioTracksChanged()
 	return {}
 })
