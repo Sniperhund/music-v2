@@ -28,6 +28,10 @@ Run the app at <http://localhost:3000>:
 bun run dev
 ```
 
+## Audio analysis
+
+Your Station can use how songs sound. A separate low-priority worker process analyses each track once with a local model; no audio leaves the server. It is managed by the app in production and off in development unless `NUXT_AUDIO_WORKER=on`. See [docs/audio-intelligence.md](docs/audio-intelligence.md).
+
 ## Tests
 
 ```sh
