@@ -1,4 +1,5 @@
-// Runs tests/*.test.ts. Database tests get a throwaway mongod.
+// Runs tests/*.test.ts. Database tests get a throwaway mongod; the worker test needs the model,
+// found in TEST_AUDIO_MODEL_DIR (or downloaded there on first use).
 import { spawn, spawnSync } from "node:child_process"
 import { mkdtempSync, readdirSync, rmSync } from "node:fs"
 import { createRequire } from "node:module"
@@ -23,6 +24,7 @@ const options = {
 	logLevel: "warning",
 }
 await esbuild.build({ ...options, entryPoints: files.map((name) => path.join(root, "tests", name)), outdir: output, outExtension: { ".js": ".mjs" } })
+await esbuild.build({ ...options, entryPoints: [path.join(root, "server/audio-worker/index.ts")], outfile: path.join(output, "audio-worker.mjs") })
 
 const freePort = () => new Promise((resolve) => {
 	const server = createServer()
@@ -43,7 +45,7 @@ if (spawnSync("mongod", ["--version"]).status === 0) {
 
 const run = spawn(process.execPath, ["--test", "--test-concurrency=1", ...files.map((name) => path.join(output, name.replace(/\.ts$/, ".mjs")))], {
 	stdio: "inherit",
-	env: { ...process.env, TEST_MONGODB_URI: uri },
+	env: { ...process.env, TEST_MONGODB_URI: uri, TEST_WORKER: path.join(output, "audio-worker.mjs") },
 })
 run.on("exit", (code) => {
 	mongod?.on("exit", () => {

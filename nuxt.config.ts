@@ -1,4 +1,6 @@
 import { fileURLToPath } from "node:url"
+import path from "node:path"
+import { buildAudioWorker } from "./scripts/build-audio-worker"
 
 // https://nuxt.com/docs/api/configuration/nuxt-config
 export default defineNuxtConfig({
@@ -8,6 +10,24 @@ export default defineNuxtConfig({
 		experimental: { websocket: true },
 		externals: {
 			inline: ["vue"],
+			// Used only by the analysis worker, which Nitro does not trace.
+			traceInclude: [
+				"node_modules/@huggingface/transformers/dist/transformers.node.mjs",
+				"node_modules/onnxruntime-node/dist/index.js",
+				"node_modules/onnxruntime-node/bin/napi-v6/linux/x64/onnxruntime_binding.node",
+				"node_modules/onnxruntime-node/bin/napi-v6/linux/x64/libonnxruntime.so.1",
+			],
+		},
+		hooks: {
+			compiled: async (nitro) => {
+				if (!nitro.options.dev) await buildAudioWorker(path.join(nitro.options.output.serverDir, "audio-worker.mjs"))
+			},
+		},
+	},
+	hooks: {
+		// Development has no compiled server to put the worker beside.
+		ready: async (nuxt) => {
+			if (nuxt.options.dev) await buildAudioWorker(path.join(nuxt.options.rootDir, ".data/audio-worker.mjs"))
 		},
 	},
 	devtools: { enabled: true },
