@@ -1,6 +1,6 @@
 <script setup lang="tsx">
 import { GET_FILE } from "@/utils/file"
-import { prefetchLyrics } from "@/utils/lyrics"
+import { loadLyrics, plainLyrics, prefetchLyrics } from "@/utils/lyrics"
 import type { DropdownMenuItem } from "~/ui/DropdownMenu.vue"
 
 const widthFixerRef = useTemplateRef("width-fixer-ref")
@@ -21,6 +21,7 @@ onMounted(() => {
 })
 
 const song = useSong()
+const toast = useToast()
 const { data: user } = useApiFetch<{ role?: string }>("/user")
 const { feedbackMenuItems } = useTrackFeedback()
 const {
@@ -63,9 +64,37 @@ const prefetchSongLyrics = () => {
 	if (song.value?.lyrics) void prefetchLyrics(song.value._id)
 }
 
+const copyLyrics = async (trackId: string) => {
+	try {
+		const lyrics = await loadLyrics(trackId)
+		const text = lyrics && plainLyrics(lyrics)
+		if (!text) {
+			toast.show("This song has no lyrics", "error")
+			return
+		}
+		await navigator.clipboard.writeText(text)
+		toast.show("Lyrics copied", "success")
+	} catch {
+		toast.show("Could not copy the lyrics", "error")
+	}
+}
+
 const menuItems = computed<DropdownMenuItem[][]>(() => [
 	...(user.value?.role === "admin" ? verificationMenuItems.value : []),
 	feedbackMenuItems(song.value?._id),
+	...(song.value?.lyrics
+		? [
+				[
+					{
+						label: "Copy lyrics",
+						icon: "lucide:copy",
+						onSelect() {
+							if (song.value) void copyLyrics(song.value._id)
+						},
+					},
+				],
+			]
+		: []),
 ])
 </script>
 
@@ -117,7 +146,7 @@ const menuItems = computed<DropdownMenuItem[][]>(() => [
 				</div>
 			</div>
 			<div class="misc-btns">
-				<div class="menu-slot">
+				<div class="menu-slot" @pointerenter="prefetchSongLyrics">
 					<DropdownMenu :items="menuItems">
 						<Icon
 							name="lucide:ellipsis"

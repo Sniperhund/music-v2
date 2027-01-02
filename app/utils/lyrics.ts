@@ -19,3 +19,15 @@ export const loadLyrics = async (trackId: string) => {
 		return fetchLyrics(trackId)
 	}
 }
+
+/** The words alone: synced lyrics lose their LRC timestamps and metadata lines such as [ar:...]. */
+export const plainLyrics = ({ text, synced }: Lyrics) => {
+	if (!synced) return text.trim()
+
+	return text
+		.split("\n")
+		.filter((line) => !/^\s*\[[a-z#]+:.*\]\s*$/i.test(line))
+		.map((line) => line.replace(/[[<]\d+:\d{2}(?:[.:]\d+)?[\]>]/g, "").trim())
+		.join("\n")
+		.trim()
+}

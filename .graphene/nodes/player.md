@@ -29,3 +29,4 @@ edges:
 - PlayerRatingPrompt is rendered inside the player article; index.vue offsets it when the player is inactive (slid off screen). <!-- id:2a04 -->
 - usePlayer().countedPlays goes up the first time each listen is saved as a counted play; the /listening page watches it to refresh. <!-- id:91df -->
 - Listen time is measured by shared/utils/coverage.ts from media element timeupdate/seeking/seeked (works in hidden tabs): listenedSeconds counts repeats, coveredSeconds is unique, completion needs 90% covered. Plays before 2026-12-29 have no coveredSeconds and are left as they were. <!-- id:9b05 -->
+- The player ellipsis menu has "Copy lyrics" (only when the song has lyrics). It copies plainLyrics() from app/utils/lyrics.ts, which strips LRC timestamps and metadata lines from synced lyrics. Hovering the menu prefetches the lyrics so the clipboard write happens close to the click. <!-- id:7b30 -->
