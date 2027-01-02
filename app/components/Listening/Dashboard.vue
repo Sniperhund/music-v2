@@ -18,6 +18,15 @@ interface Listening {
 	topTracks: Array<{ track: Track; playCount: number }>
 	topArtists: Array<{ artist: Artist; playCount: number }>
 	habits: ListeningHabits
+	// Missing until enough of the songs played have been analysed.
+	sound: {
+		songCount: number
+		sameness: number
+		signature?: Track
+		oddOne?: Track
+		twins: Track[]
+		discovery?: Track
+	} | null
 	taste: Array<{ type: "like" | "dislike" | "save"; at: string; track: Track }>
 	lastPlayed: { at: string; track: Track } | null
 }
@@ -134,6 +143,29 @@ const listenerType = computed(() => {
 	return "a night owl"
 })
 
+const soundRange = computed(() => {
+	const sameness = data.value?.sound?.sameness ?? 0.5
+	const who = props.userId ? "They" : "You"
+	if (sameness >= 0.65) return `${who} stick close to one sound`
+	if (sameness >= 0.45) return `${who} like a bit of variety`
+	return `${who} are all over the map`
+})
+
+// Each fact is a heading, a line about it and the songs it is about.
+const soundFacts = computed(() => {
+	const sound = data.value?.sound
+	if (!sound) return []
+	const owner = props.userId ? "their" : "your"
+	return [
+		{ title: "Signature song", text: `Sounds the most like the rest of ${owner} listening.`, tracks: [sound.signature] },
+		{ title: "Odd one out", text: `Sounds the least like everything else ${props.userId ? "they" : "you"} played.`, tracks: [sound.oddOne] },
+		{ title: "Sound twins", text: "Different artists, surprisingly alike.", tracks: sound.twins },
+		{ title: "Never played, sounds familiar", text: `Close to ${owner} signature song.`, tracks: [sound.discovery] },
+	]
+		.map((fact) => ({ ...fact, tracks: fact.tracks.filter((track): track is Track => Boolean(track)) }))
+		.filter((fact) => fact.tracks.length)
+})
+
 const formatDay = (date: string) => new Date(date).toLocaleDateString("en", { month: "short", day: "numeric" })
 const formatMoment = (date: string) =>
 	new Date(date).toLocaleString("en", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })
@@ -224,6 +256,31 @@ useHead({ title })
 						</ol>
 					</section>
 				</div>
+
+				<section v-if="data.sound" class="panel">
+					<h2>How {{ props.userId ? "their" : "your" }} music sounds</h2>
+					<p>{{ soundRange }}.</p>
+					<p class="muted">
+						Two songs {{ props.userId ? "they" : "you" }} played are on average more alike than
+						{{ Math.round(data.sound.sameness * 100) }}% of song pairs in the library. Worked out by AI from the audio of
+						{{ plural(data.sound.songCount, "song") }}.
+					</p>
+					<div class="facts">
+						<div v-for="fact in soundFacts" :key="fact.title">
+							<h3>{{ fact.title }}</h3>
+							<p class="muted">{{ fact.text }}</p>
+							<TrackRow
+								v-for="(track, index) in fact.tracks"
+								:key="track._id"
+								:track="track"
+								:index="index"
+								show-image
+								show-artist
+								@play-album-at-index="() => playAlbumAtIndex(fact.tracks, index)"
+							/>
+						</div>
+					</div>
+				</section>
 
 				<section class="panel">
 					<h2>How you listen</h2>
@@ -333,6 +390,16 @@ header {
 	gap: 1rem;
 }
 
+.facts {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 1rem;
+
+	h3 {
+		font-weight: 600;
+	}
+}
+
 .song {
 	display: grid;
 	grid-template-columns: minmax(0, 1fr) auto;
@@ -376,6 +443,10 @@ a {
 	.columns,
 	.habits {
 		grid-auto-flow: row;
+	}
+
+	.facts {
+		grid-template-columns: minmax(0, 1fr);
 	}
 
 	// Beside the row, the play count would squeeze out the song's name.

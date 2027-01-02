@@ -129,6 +129,8 @@ export function summarizeListening({ plays, skips, artistsByTrack, range, now, u
 		topTracks: top((play) => (artistsByTrack.has(play.trackId) ? [play.trackId] : [])),
 		topArtists: top((play) => artistsByTrack.get(play.trackId) ?? []),
 		habits,
+		// Every song played in the period with its plays, most played first.
+		played: tally(current.map((play) => play.trackId)).map(([trackId, playCount]) => ({ trackId, playCount })),
 		lastPlayed: last ? { trackId: last.trackId, at: last.startedAt } : null,
 		// Start of the period as an instant, for filtering other records.
 		since: length === null ? null : new Date(firstDay * DAY_MS - utcOffsetMinutes * 60_000),

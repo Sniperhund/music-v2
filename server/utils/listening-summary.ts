@@ -5,12 +5,32 @@ import { Track } from "#server/models/track"
 import { User } from "#server/models/user"
 import { UserActivity } from "#server/models/user-activity"
 import { validationResponse } from "#server/utils/api-validation"
+import { soundFacts, type SoundFacts } from "#server/utils/audio/facts"
+import { getAudioIndex } from "#server/utils/audio/index-cache"
 import { isOneOf } from "#server/utils/activity"
 import { summarizeListening, type ListenedPlay, type SkippedPlay } from "#server/utils/listening"
+import { getStationCatalogue } from "#server/utils/station-catalogue"
 import { summarizeLyrics } from "#server/utils/track-lyrics"
 import { LISTENING_RANGES } from "#shared/utils/listening"
 
 const TASTE_COUNT = 5
+
+/** Null when too little is analysed or played. The page works without it. */
+async function loadSoundFacts(
+	played: { trackId: string; playCount: number }[],
+	heardIds: ReadonlySet<string>,
+	dislikedIds: ReadonlySet<string>,
+): Promise<SoundFacts | null> {
+	try {
+		const [index, catalogue] = await Promise.all([getAudioIndex(), getStationCatalogue()])
+		const artists = new Map([...catalogue.tracks].map(([id, track]) => [id, track.artists]))
+		const unheardIds = new Set([...catalogue.tracks.keys()].filter((id) => !heardIds.has(id) && !dislikedIds.has(id)))
+		return soundFacts({ index, played, artists, unheardIds })
+	} catch (error) {
+		console.error("Sound facts are unavailable", error)
+		return null
+	}
+}
 
 /**
  * What a user has been listening to in the period asked for by the request.
@@ -41,7 +61,7 @@ export async function getListeningSummary(event: H3Event, userId: unknown) {
 		.lean<Array<{ _id: unknown; artists: unknown[] }>>()
 	const artistsByTrack = new Map(known.map((track) => [String(track._id), track.artists.map(String)]))
 
-	const { since, topTracks, topArtists, lastPlayed, ...summary } = summarizeListening({
+	const { since, topTracks, topArtists, lastPlayed, played, ...summary } = summarizeListening({
 		plays,
 		skips,
 		artistsByTrack,
@@ -75,7 +95,12 @@ export async function getListeningSummary(event: H3Event, userId: unknown) {
 		})
 		.slice(0, TASTE_COUNT)
 
+	const sound = await loadSoundFacts(played, new Set(plays.map((play) => play.trackId)), standing.dislike)
+	const soundIds = sound
+		? [sound.signatureId, sound.oddOneId, ...(sound.twins?.trackIds ?? []), ...(sound.discovery ? [sound.discovery.trackId] : [])]
+		: []
 	const trackIds = [
+		...soundIds,
 		...topTracks.map((entry) => entry.id),
 		...taste.map((choice) => choice.trackId),
 		...(lastPlayed ? [lastPlayed.trackId] : []),
@@ -90,8 +115,18 @@ export async function getListeningSummary(event: H3Event, userId: unknown) {
 	const trackById = new Map(tracks.map((track) => [String(track._id), { ...track, lyrics: summarizeLyrics(track.lyrics) }]))
 	const artistById = new Map(artists.map((artist) => [String(artist._id), artist]))
 
+	const soundTracks = (ids: string[]) => ids.flatMap((id) => trackById.get(id) ?? [])
+
 	return {
 		...summary,
+		sound: sound && {
+			songCount: sound.songCount,
+			sameness: sound.sameness,
+			signature: trackById.get(sound.signatureId),
+			oddOne: trackById.get(sound.oddOneId),
+			twins: soundTracks(sound.twins?.trackIds ?? []),
+			discovery: trackById.get(sound.discovery?.trackId ?? ""),
+		},
 		memberSince: user?.createdAt,
 		topTracks: topTracks.flatMap(({ id, playCount }) => {
 			const track = trackById.get(id)

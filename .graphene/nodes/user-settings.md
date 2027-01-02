@@ -37,3 +37,4 @@ edges:
 - The listening page body is components/Listening/Dashboard.vue (a userId prop means an admin viewing someone else); pages/listening.vue only mounts it. The query handling and database reads are in server/utils/listening-summary.ts. <!-- id:25b3 -->
 - The listening chart now lives in app/ui/LineChart.vue, shared with /admin; Dashboard.vue maps the timeline to {key, value} for it, so changes to the chart affect both pages. <!-- id:c81d -->
 - Components/Listening/Dashboard.vue labels play sources and device types with Records keyed by the shared types, so a new SOURCE_TYPES or DEVICE_TYPES value (shared/utils/activity.ts) also needs a label there. <!-- id:8d8d -->
+- The /listening "sound" panel comes from server/utils/audio/facts.ts (see the audio-intelligence node). It is null, and the panel hidden, when fewer than 5 played songs are analysed or the audio index fails. <!-- id:3238 -->

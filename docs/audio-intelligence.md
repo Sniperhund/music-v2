@@ -353,6 +353,20 @@ The 0.95 threshold comes from the real distribution: five pairs of the same reco
 
 Each `recommendations` document has a `context`: the slot; taste score, track multiplier, artist penalty, ignored multiplier, chance and existing weight; final weight, pool size and share; mode, override, arm and settings version; and the audio part: model, whether available and applied, fallback reason or error, match, rank, references with similarity, percentile and strength, any negative or repetition penalty, and the factor. Picks made before this have none.
 
+## Sound facts on "Your listening"
+
+The listening page (and the admin view of a user) has a "How your music sounds" panel, computed per request by `server/utils/audio/facts.ts` from the songs played in the chosen period (at most the 100 most played). It is shown only when at least 5 of them are analysed, and does not depend on the station's mode.
+
+| Fact | How it is chosen |
+| --- | --- |
+| Sound range | Mean percentile of all pairs of those songs. 0.65 and up is "close to one sound", 0.45 and up "a bit of variety", below that "all over the map". The limits are judgement. |
+| Signature song | Highest mean similarity to the others, weighted by their plays |
+| Odd one out | Lowest of the same |
+| Sound twins | Most alike pair with no artist in common, below 0.95, shown only from the 90th percentile |
+| Never played, sounds familiar | Closest playable, never played, not disliked song to the signature song, by another artist, below 0.95 to it and to every song in the list, from the 90th percentile |
+
+These describe what the vectors consider alike. They are not mood or genre judgements, and nothing has tested whether listeners agree with them. If analysis is missing or fails, the panel is left out.
+
 ## Behavioural tracking
 
 ### Time, coverage, completion
